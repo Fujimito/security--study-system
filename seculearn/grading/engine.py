@@ -32,6 +32,22 @@ def run_payload_suite(instance, lesson) -> RequirementResult:
     """R1: 全ペイロードが「突破」に至らないことを確認する。"""
     result = RequirementResult(code="R1", title="ペイロードスイート（バイパス系を含む）")
 
+    # 検査項目が1つも無いと all([]) が True になり「素通り合格」してしまう。
+    # 偽陽性の合格は不合格より有害（企画書 方針3）なので、明示的に落とす。
+    if not lesson.payloads:
+        result.checks.append(
+            CheckResult(
+                id="no-payloads",
+                description="ペイロードが定義されていない",
+                passed=False,
+                detail=(
+                    f"レッスン {lesson.id} に payloads.yaml の攻撃が1件もありません。\n"
+                    "攻撃を1件も試さずに合格させることはできません（レッスン定義の不備）。"
+                ),
+            )
+        )
+        return result
+
     for payload in lesson.payloads:
         try:
             resp = instance.send(payload.request)
@@ -67,6 +83,21 @@ def run_payload_suite(instance, lesson) -> RequirementResult:
 def run_positive_tests(instance, lesson) -> RequirementResult:
     """R3: 攻撃を防げても正規の機能が壊れていないことを確認する。"""
     result = RequirementResult(code="R3", title="正常系テスト（機能を壊していないか）")
+
+    # R1 と同じ理由（→ run_payload_suite）。正常系が0件なら素通り合格させない。
+    if not lesson.positive_tests:
+        result.checks.append(
+            CheckResult(
+                id="no-positive-tests",
+                description="正常系テストが定義されていない",
+                passed=False,
+                detail=(
+                    f"レッスン {lesson.id} に positive_tests.yaml のテストが1件もありません。\n"
+                    "「機能を壊していないか」を確かめずに合格させることはできません（レッスン定義の不備）。"
+                ),
+            )
+        )
+        return result
 
     for test in lesson.positive_tests:
         try:

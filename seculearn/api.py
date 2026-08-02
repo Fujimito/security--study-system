@@ -98,6 +98,21 @@ def _get_lesson(lesson_id: str) -> Lesson:
     return lesson
 
 
+def _get_code_lesson(lesson_id: str) -> Lesson:
+    """演習・採点の対象になるレッスンを取得する。
+
+    読み物レッスン（kind=reading）は starter も演習コンテナも持たないため、
+    分かりにくい起動エラーになる前にここで弾く。
+    """
+    lesson = _get_lesson(lesson_id)
+    if lesson.kind != "code":
+        raise HTTPException(
+            status_code=400,
+            detail=f"レッスン {lesson_id} は読み物のため、演習・採点はできません",
+        )
+    return lesson
+
+
 def _lesson_summary(lesson: Lesson) -> dict:
     return {
         "id": lesson.id,
@@ -160,7 +175,7 @@ def get_lesson(lesson_id: str) -> dict:
 
 @app.post("/api/lessons/{lesson_id}/sessions")
 def create_session(lesson_id: str) -> dict:
-    lesson = _get_lesson(lesson_id)
+    lesson = _get_code_lesson(lesson_id)
     try:
         session = state.manager.create(lesson, lesson.starter_code())
     except Exception as exc:  # noqa: BLE001
@@ -206,7 +221,7 @@ def delete_session(session_id: str) -> dict:
 
 @app.post("/api/lessons/{lesson_id}/grade")
 def grade_submission(lesson_id: str, req: GradeRequest) -> dict:
-    lesson = _get_lesson(lesson_id)
+    lesson = _get_code_lesson(lesson_id)
     result = grade(lesson, req.code, get_runner("auto"))
     return _serialize_grade(result)
 

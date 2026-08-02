@@ -27,9 +27,17 @@ def main(argv=None) -> int:
     with TestClient(api.app) as client:
         print("GET /api/lessons")
         lessons = client.get("/api/lessons").json()
-        print(f"  → {len(lessons)}件: {[le['id'] for le in lessons]}")
+        print(f"  → {len(lessons)}件"
+              f"（code {sum(1 for le in lessons if le['kind'] == 'code')} / "
+              f"reading {sum(1 for le in lessons if le['kind'] == 'reading')}）")
         assert lessons, "レッスンが1件も無い"
-        lid = lessons[0]["id"]
+
+        # 読み物レッスン（kind=reading）は starter も攻撃フォームも持たない。
+        # 演習・採点の流れを試すので、最初のコードレッスンを対象にする。
+        code_lessons = [le for le in lessons if le["kind"] == "code"]
+        assert code_lessons, "コードレッスンが1件も無い"
+        lid = code_lessons[0]["id"]
+        print(f"  → 対象レッスン: {lid}")
 
         print(f"GET /api/lessons/{lid}")
         detail = client.get(f"/api/lessons/{lid}").json()
@@ -69,6 +77,25 @@ def main(argv=None) -> int:
               f"({', '.join(r['code']+':'+('○' if r['passed'] else '×') for r in g2['requirements'])})")
         if not g2["passed"]:
             print("  !! 模範解答が不合格になった"); ok = False
+
+        # --- 読み物レッスン（kind=reading）---
+        reading = [le for le in lessons if le["kind"] == "reading"]
+        if reading:
+            rid = reading[0]["id"]
+            print(f"GET /api/lessons/{rid}  （読み物レッスン）")
+            rdetail = client.get(f"/api/lessons/{rid}").json()
+            print(f"  → 教材{len(rdetail['content_markdown'])}字 / starter='' / 攻撃フォーム無し")
+            if not rdetail["content_markdown"]:
+                print("  !! 読み物の本文が空"); ok = False
+
+            # 読み物には演習コンテナも採点も無い。500 ではなく 400 で明示的に断ること。
+            for path, label in ((f"/api/lessons/{rid}/sessions", "演習開始"),
+                                (f"/api/lessons/{rid}/grade", "採点")):
+                body = {} if path.endswith("sessions") else {"code": "x = 1"}
+                resp = client.post(path, json=body)
+                print(f"POST {path}  （{label} → 400 のはず）  → {resp.status_code}")
+                if resp.status_code != 400:
+                    print(f"  !! 読み物レッスンの{label}が 400 にならなかった"); ok = False
 
     print()
     print("スモークテスト: " + ("成功" if ok else "失敗"))

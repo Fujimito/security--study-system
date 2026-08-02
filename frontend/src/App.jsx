@@ -2,39 +2,8 @@ import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { visit } from "unist-util-visit";
 import { api } from "./api.js";
-
-// CommonMark は日本語の全角括弧（「」（）等）に隣接した ** を強調として認識しない
-// （flanking ルール）。その結果、**「…」** などが素の ** として表示されてしまう。
-// この remark プラグインは、パース後に text ノードへ残った **…** を <strong> へ変換する。
-// 正しく解釈済みの強調は既に strong ノードなので二重処理されず、コードブロック内の
-// **（例: **kwargs, /**/）は text ノードではないため一切触れない。
-function remarkCjkBold() {
-  const re = /\*\*(?=\S)([^*]+?)\*\*/g;
-  return (tree) => {
-    visit(tree, "text", (node, index, parent) => {
-      if (!parent || index == null || !node.value.includes("**")) return;
-      const parts = [];
-      let last = 0;
-      let m;
-      re.lastIndex = 0;
-      while ((m = re.exec(node.value))) {
-        if (m.index > last) {
-          parts.push({ type: "text", value: node.value.slice(last, m.index) });
-        }
-        parts.push({ type: "strong", children: [{ type: "text", value: m[1] }] });
-        last = re.lastIndex;
-      }
-      if (!parts.length) return;
-      if (last < node.value.length) {
-        parts.push({ type: "text", value: node.value.slice(last) });
-      }
-      parent.children.splice(index, 1, ...parts);
-      return index + parts.length;
-    });
-  };
-}
+import remarkCjkBold from "./remarkCjkBold.js";
 import ThreatModel from "./components/ThreatModel.jsx";
 import AttackPanel from "./components/AttackPanel.jsx";
 import GradeResult from "./components/GradeResult.jsx";
@@ -240,7 +209,13 @@ export default function App() {
         {/* 右: 演習（コードレッスンのみ） */}
         {!isReading && (
           <section className="pane pane-right">
-            <AttackPanel lessonId={lesson.id} attackForm={lesson.attack_form} />
+            {/* key でレッスンごとに作り直す。これが無いとレッスンを切り替えても
+                前のレッスンの演習コンテナ（sessionId）を使い続けてしまう。 */}
+            <AttackPanel
+              key={lesson.id}
+              lessonId={lesson.id}
+              attackForm={lesson.attack_form}
+            />
 
             <div className="editor-block">
               <div className="panel-head">

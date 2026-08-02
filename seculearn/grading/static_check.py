@@ -51,6 +51,23 @@ def check_approach(lesson, submitted_code: str) -> RequirementResult:
     result = RequirementResult(code="R2", title="アプローチの採点（方針そのものを見る）")
     source = _strip_noise(submitted_code)
 
+    # ルールが1つも無いと all([]) が True になり「素通り合格」してしまう。
+    # 偽陽性の合格は不合格より有害（企画書 方針3）なので、明示的に落とす。
+    if not lesson.forbidden and not lesson.required:
+        result.checks.append(
+            CheckResult(
+                id="no-rules",
+                description="アプローチの判定ルールが無い",
+                passed=False,
+                detail=(
+                    f"レッスン {lesson.id} の forbidden.yaml に forbidden / required が"
+                    "1件もありません。\n"
+                    "方針を判定せずに合格させることはできません（レッスン定義の不備）。"
+                ),
+            )
+        )
+        return result
+
     for rule in lesson.forbidden:
         match = re.search(rule.pattern, source)
         if match:
