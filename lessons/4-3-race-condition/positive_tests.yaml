@@ -1,0 +1,8 @@
+# R3: 正常系テスト
+# 二重取得を防ぐだけでなく、正当な1回の引き換えはちゃんと成功すること。
+# 「常に False（誰も引き換えられない）」実装は二重取得を防ぐが、ここで落ちる。
+tests:
+  - id: single-redeem-works
+    description: まっさらな残り1枚のクーポンを1回引き換えると成功する
+    request: {method: POST, path: /redeem-once}
+    expect: {json: {redeemed: true}}

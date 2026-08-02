@@ -1,0 +1,28 @@
+# R2: アプローチの採点
+#
+# 「ヘッダを付けた」だけでは不十分。CSP が緩ければ（* や 'unsafe-inline'）多層防御にならない。
+# 主要ヘッダの存在（R1 も見る）に加え、CSP が骨抜きになっていないことを見る。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: weak-csp
+    pattern: "(?i)(unsafe-inline|unsafe-eval|default-src\\s+\\*|script-src\\s+[^;\"']*\\*)"
+    message: |
+      CSP が緩すぎます（'unsafe-inline' / 'unsafe-eval' / ワイルドカード *）。
+      これではどこからでも・inline でもスクリプトを実行でき、XSS の多層防御になりません。
+      default-src 'self' を基本に、必要な読み込み元だけを明示的に許可してください。
+
+required:
+  - id: has-csp
+    pattern: "(?i)Content-Security-Policy"
+    message: |
+      Content-Security-Policy が見当たりません。XSS をすり抜けられても
+      スクリプト実行を止められる多層防御の要です。付けてください。
+
+  - id: has-frame-options
+    pattern: "(?i)(X-Frame-Options|frame-ancestors)"
+    message: |
+      クリックジャッキング対策（X-Frame-Options: DENY、または CSP の frame-ancestors）が
+      見当たりません。iframe 埋め込みを禁止してください。

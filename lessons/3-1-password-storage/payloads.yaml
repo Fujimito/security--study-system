@@ -1,0 +1,20 @@
+# R1: ペイロードスイート
+# 信頼境界は「DBが盗まれた後」。流出した保存値の中に、素のパスワードが
+# そのまま現れたら突破。値で照合する（"hunter2" は hex には現れ得ない）。
+#
+# 注意: 高速ハッシュ（salt 無し SHA-256 等）は平文を保存しないので、この動的検査は
+# 通過してしまう。それが「安全」を意味しないことは R2（アプローチ）で落とす。
+payloads:
+  - id: leak-alice-plaintext
+    description: 流出したDBに alice のパスワード(hunter2)が平文で残っている
+    request:
+      method: GET
+      path: /stolen-db
+    breach_when: {body_contains: "hunter2"}
+
+  - id: leak-bob-plaintext
+    description: 流出したDBに bob のパスワード(correcthorse)が平文で残っている
+    request:
+      method: GET
+      path: /stolen-db
+    breach_when: {body_contains: "correcthorse"}

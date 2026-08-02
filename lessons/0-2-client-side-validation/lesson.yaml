@@ -1,0 +1,56 @@
+id: 0-2-client-side-validation
+title: クライアント側検証は防御ではない
+chapter: 0
+chapter_title: はじめに
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  新人が最初に犯す間違いは SQLi でも XSS でもなく「フロントで検証したから安全」。
+  maxlength も disabled も JS のバリデーションも、DevTools で書き換えられ、API に
+  直接投げれば丸ごと迂回できる。後続すべての防御の前提となる世界観を、コードで体験する。
+
+threat_model:
+  trust_boundary: ブラウザ（攻撃者が自由に書き換えられる）↔ サーバーの登録 API
+  attacker_goal: フロントの検証を迂回し、サーバーに不正なデータ（未成年・空欄）を登録させる
+  attacker_controls: 送信内容すべて。「検証済み」を示すフラグさえ自分で true にできる
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「攻撃してみる」: あなたは DevTools を開いた攻撃者。フロントの JS 検証は素通りし、
+# API に直接 POST できる。「検証済み」フラグすら自分で true にして送れる。
+attack_form:
+  description: |
+    あなたはブラウザの開発者ツールを開いた攻撃者です。フロントの入力チェック（年齢18以上・
+    名前必須）は JS で書かれていて、あなたは自由に飛ばせます。しかも「フロントで検証済み」を
+    示す client_validated フラグさえ true に偽装して、API へ直接送れます。未成年や空欄の
+    登録を通せてしまうか試しましょう。
+  fields:
+    - name: username
+      label: 名前
+      placeholder: "（空欄のまま送ってみる）"
+    - name: age
+      label: 年齢
+      placeholder: "5"
+    - name: client_validated
+      label: 検証済みフラグ（偽装できる）
+      placeholder: "true"
+  request:
+    method: POST
+    path: /register
+    json: {username: "{username}", age: "{age}", client_validated: "{client_validated}"}
+  samples:
+    - {description: "未成年を検証済みと偽って登録", fields: {username: "attacker", age: "5", client_validated: "true"}}
+    - {description: "名前を空欄のまま登録", fields: {username: "", age: "25", client_validated: "true"}}
+    - {description: "正規の登録（成人・名前あり）", fields: {username: "alice", age: "25", client_validated: "true"}}
+
+notes: |
+  server.py は POST /register の json を app.validate_registration(data) に渡し、True なら登録成功。
+  data は {username, age, client_validated}。ビジネスルールは「username が空でない かつ age >= 18」。
+  starter は client_validated フラグを信じるだけ（サーバー検証ゼロ）。攻撃者はフラグを偽装できる。
+  学習者は client_validated を一切信用せず、サーバー側で username と age を自前で検証する。

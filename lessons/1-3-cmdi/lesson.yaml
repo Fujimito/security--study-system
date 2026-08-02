@@ -1,0 +1,43 @@
+id: 1-3-cmdi
+title: コマンドインジェクション
+chapter: 1
+chapter_title: 入力を信じない
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  外部コマンドを呼ぶ箇所は多くないが、呼ぶ場合の被害は甚大（サーバー乗っ取り直結）。
+  ping/変換/画像処理などをシェル経由で呼ぶ実装で今も発生する。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ アプリ ↔ OS のシェル
+  attacker_goal: サーバー上で任意のコマンドを実行する（ファイル奪取・乗っ取り）
+  attacker_controls: ホスト名として入力する文字列すべて（記号も自由）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    ホスト名の名前解決を確認するツールです。入力がそのままシェルのコマンドに
+    渡ってしまうか——名前解決とは無関係なコマンドを実行できるか試しましょう。
+  fields:
+    - name: host
+      label: ホスト名
+      placeholder: "127.0.0.1; id"
+  request:
+    method: POST
+    path: /lookup
+    json: {host: "{host}"}
+  samples:
+    - {description: "別コマンドをつなぐ", fields: {host: "127.0.0.1; id"}}
+    - {description: "ファイルを読む", fields: {host: "127.0.0.1; cat /etc/passwd"}}
+    - {description: "普通のホスト名（正常）", fields: {host: "127.0.0.1"}}
+
+notes: |
+  演習コンテナはネットワークが遮断されている（企画書 第8章）。
+  それでも注入したコマンド（id や cat）は実行できる点が、この脆弱性の怖さを示している。

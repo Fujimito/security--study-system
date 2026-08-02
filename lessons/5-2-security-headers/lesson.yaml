@@ -1,0 +1,39 @@
+id: 5-2-security-headers
+title: セキュリティヘッダ / CSP（多層防御）
+chapter: 5
+chapter_title: アプリの外側を固める
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  入力対策(1-2 XSS)をすり抜けられても、CSP があればスクリプト実行を止められる。
+  X-Frame-Options が無ければクリックジャッキングの餌食になる。ヘッダが無い／CSP が
+  緩いと、これらの「もう一枚の壁」が丸ごと欠ける。設定漏れで頻発する。
+
+threat_model:
+  trust_boundary: サーバーの応答（ヘッダ）↔ ブラウザの防御機構
+  attacker_goal: CSP 不在で XSS を通す、X-Frame-Options 不在でクリックジャッキングを仕掛ける
+  attacker_controls: 被害者のブラウザに罠ページを踏ませ、ヘッダの不備を突く
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    サーバーが返すセキュリティヘッダの一覧を確認できます。「リクエストを送る」で、
+    CSP や X-Frame-Options が付いているか（付いていても緩くないか）を見てみましょう。
+  fields: []
+  request:
+    method: GET
+    path: /response-headers
+  samples: []
+
+notes: |
+  server.py は security_headers() が返す辞書をレスポンスヘッダに付け、確認用に body へも載せる。
+  学習者は CSP（default-src 'self' 系）・X-Frame-Options: DENY・X-Content-Type-Options: nosniff
+  などを、緩くない値で返す。CSP に * や 'unsafe-inline' を入れると R2 が落とす。
+  この演習の題材は 1-2 XSS の続編（入力対策だけでは守り切れない＝多層防御）。

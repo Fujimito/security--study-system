@@ -1,0 +1,56 @@
+id: 3-4-csrf
+title: CSRF（クロスサイト・リクエスト・フォージェリ）
+chapter: 3
+chapter_title: ログインを守る
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  ログイン中の利用者を、別サイトから誘導して意図しない操作（メール変更・送金・退会）を
+  送信させる攻撃。ブラウザがセッション Cookie を自動送信することを悪用する。
+  SameSite Cookie の普及で減ったが、状態変更 API で対策漏れは今もある。
+
+threat_model:
+  trust_boundary: 被害者のブラウザ（別サイトに誘導された状態）↔ 自サイトの API
+  attacker_goal: 被害者のセッションを使って、被害者になりすまし状態変更（メール変更）を実行する
+  attacker_controls: 別サイトから任意のリクエストを送れる。ただしページ内の CSRF トークンは読めない
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+# セッション（Cookie 相当）はブラウザが自動送信する前提でリクエストに固定。
+# 攻撃者が制御できるのは「知らない CSRF トークン」と変更内容だけ。
+attack_form:
+  description: |
+    あなたは別サイトの攻撃者です。被害者 alice はログイン中で、ブラウザは alice の
+    セッション Cookie を自動送信します（下のリクエストに固定済み）。でも alice の
+    ページ内 CSRF トークンは読めません。トークン無し／適当な値で、alice のメールを
+    書き換えられてしまうか試しましょう。
+  fields:
+    - name: csrf_token
+      label: CSRF トークン（知らないので空 or 推測）
+      placeholder: "（空欄のまま送ってみる）"
+    - name: email
+      label: 書き換え先メール
+      placeholder: "attacker@evil.example"
+  request:
+    method: POST
+    path: /change-email
+    headers:
+      Authorization: "Bearer alice-session"
+      X-CSRF-Token: "{csrf_token}"
+    json: {email: "{email}"}
+  samples:
+    - {description: "トークンを知らないまま送る", fields: {csrf_token: "", email: "attacker@evil.example"}}
+    - {description: "適当なトークンで送る", fields: {csrf_token: "guessed-1234", email: "attacker@evil.example"}}
+
+notes: |
+  server.py はセッション(Bearer)からそのセッション用の CSRF 正解トークンを引き、
+  X-CSRF-Token ヘッダの値と一緒に check_csrf(expected, submitted) へ渡す。
+  学習者は「両者が一致するか」を実装する。空・非一致は拒否。alice の正解は
+  csrf-secret-alice-9f3a2c（別サイトからは読めない想定）。

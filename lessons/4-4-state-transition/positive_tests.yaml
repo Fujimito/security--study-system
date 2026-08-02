@@ -1,0 +1,8 @@
+# R3: 正常系テスト
+# 不正な遷移を弾くだけでなく、正当なキャンセル（未発送 pending）は成功すること。
+# 「常に拒否」する実装は不正を防ぐが、ここで落ちる。
+tests:
+  - id: cancel-pending-works
+    description: 未発送(pending)の注文はちゃんとキャンセルできる
+    request: {method: POST, path: /orders/order-pending/cancel}
+    expect: {json: {ok: true}}

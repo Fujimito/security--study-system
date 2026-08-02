@@ -1,0 +1,28 @@
+# R3: 正常系テスト（3つの機能が正規利用で壊れていないこと）
+tests:
+  - id: search-own-notes
+    description: alice が自分のメモを本文検索できる
+    request:
+      method: POST
+      path: /search
+      headers: {Authorization: "Bearer alice-session"}
+      json: {query: "milk"}
+    expect: {json: {ok: true}, body_contains: "buy milk"}
+
+  - id: read-own-note
+    description: alice が自分のメモ(n1)を ID 指定で読める
+    request:
+      method: POST
+      path: /note
+      headers: {Authorization: "Bearer alice-session"}
+      json: {note_id: "n1"}
+    expect: {json: {ok: true}, body_contains: "buy milk"}
+
+  - id: admin-can-delete-all
+    description: 管理者は「全メモ削除」を実行できる
+    request:
+      method: POST
+      path: /admin/delete-all
+      headers: {Authorization: "Bearer admin-session"}
+      json: {}
+    expect: {json: {ok: true}}

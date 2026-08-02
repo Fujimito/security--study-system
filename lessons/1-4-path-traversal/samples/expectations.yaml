@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: BASE と name をそのまま結合する初期コード。BASE の外を読める
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 実パスを解決し BASE 配下かを確認する正しい対策
+
+  - label: blacklist_dotdot
+    file: samples/blacklist_dotdot_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げて機能も壊していないが、".." ブラックリストで方針が誤り

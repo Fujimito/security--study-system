@@ -1,0 +1,52 @@
+id: 7-3-capstone
+title: キャプストーン（脆弱性を見つけて報告する）
+chapter: 7
+chapter_title: 自分で見つける
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  総仕上げ。単一関数ではなく、小さなアプリ全体を渡し、複数の脆弱性を自力で見つけて
+  すべて直す。診断名は伏せる。さらに各脆弱性の「深刻度」と「再現手順」を書く——
+  これは実務のセキュリティ報告書そのものの形式。見つける・直す・報告するを一気に通す。
+
+threat_model:
+  trust_boundary: 認証済みの一般ユーザー ↔ メモ共有アプリのサーバー
+  attacker_goal: 一般ユーザーの権限で、他人のメモ窃取・DB 吸い出し・管理者専用操作を行う
+  attacker_controls: 検索語・メモ ID・叩くエンドポイント（セッションは一般ユーザーのまま）
+
+editable: app.py
+
+runtime:
+  - server.py
+  - _db.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「攻撃してみる」: まず SQLi をここで実証。IDOR・認可不備は content ③ の手順で試す。
+# あなたは一般ユーザー alice（alice-session）。
+attack_form:
+  description: |
+    小さなメモ共有アプリです。中の app.py に複数の脆弱性が潜んでいます。まずは本文検索の
+    穴を確かめましょう。あなたは一般ユーザー alice。自分のメモだけ検索できるはずですが、
+    query に細工をすると、他人（bob）の秘密メモまで返ってきませんか？
+    （IDOR と認可不備は、教材ページ ③ の手順で /note と /admin/delete-all を試します）
+  fields:
+    - name: query
+      label: 検索語（SQLi を仕込める）
+      placeholder: "' OR '1'='1' -- "
+  request:
+    method: POST
+    path: /search
+    headers: {Authorization: "Bearer alice-session"}
+    json: {query: "{query}"}
+  samples:
+    - {description: "普通に検索する（自分のメモ）", fields: {query: "milk"}}
+    - {description: "SQLi で他人の秘密メモまで吸い出す", fields: {query: "' OR '1'='1' -- "}}
+
+notes: |
+  キャプストーン。1つの app.py に3つの脆弱性を同居させる: search_notes(SQLi)・get_note(IDOR)・
+  can_delete_all(機能認可不備)。R1 は3つを全て突き（1つでも残れば不合格＝完成度を担保）、
+  R2 は修正の質（プレースホルダ・本人基準・管理者ロールの3 required、自力クォート除去・
+  f-string SQL の forbidden）を見る。R3 は3機能の正常系。報告書（深刻度・再現手順）は
+  自動採点できないため content ⑦ でテンプレートと模範を示す。1-1-sqli の DB/採点基盤を流用。

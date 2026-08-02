@@ -1,0 +1,48 @@
+id: 1-1-sqli
+title: SQL インジェクション
+chapter: 1
+chapter_title: 入力を信じない
+frequency: rare          # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  現代のフレームワーク（ORM）を使っていれば大半は防げるため、実務での遭遇頻度は高くない。
+  ただし「入力を信じない」という原則を最も視覚的に学べる教材であるため、第1章の冒頭に置く。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ アプリケーションサーバー ↔ データベース
+  attacker_goal: 他人のアカウントでログインする / users テーブルの中身を読む
+  attacker_controls: ログインフォームの username と password の値（長さも文字種も自由）
+
+# 学習者が編集するファイル（この1ファイルだけが提出対象）
+editable: app.py
+
+# 演習コンテナ内で固定されるファイル（学習者は編集できない）
+runtime:
+  - _db.py
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+# fields の値を request のプレースホルダ {name} に差し込んで送る。
+attack_form:
+  description: |
+    使い捨ての演習環境に対して、実際にログインを試します。
+    パスワードを知らなくても突破できてしまうことを確かめましょう。
+  fields:
+    - {name: username, label: username, placeholder: "' OR '1'='1"}
+    - {name: password, label: password, placeholder: "任意"}
+  request:
+    method: POST
+    path: /login
+    json: {username: "{username}", password: "{password}"}
+  samples:
+    - {description: "常に真になる条件", fields: {username: "' OR '1'='1", password: "' OR '1'='1"}}
+    - {description: "パスワード条件をコメントアウト", fields: {username: "alice'--", password: "x"}}
+    - {description: "正しい資格情報（正常系）", fields: {username: "alice", password: "alice-pass"}}
+
+notes: |
+  本レッスンではパスワードを平文で保存している。これは SQL インジェクションに
+  集中させるための意図的な単純化であり、正しい保管方法はレッスン 3-1 で扱う。
+  教材本文にもその旨を明記すること。

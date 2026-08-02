@@ -1,0 +1,38 @@
+id: 5-1-info-exposure
+title: 機密情報の露出（エラー・デバッグ）
+chapter: 5
+chapter_title: アプリの外側を固める
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  デバッグモードの放置や、例外をそのまま返す実装で、スタックトレース・内部ホスト名・
+  SQL・API キーなどが利用者やログ収集経路に漏れる。攻撃者はそれを足がかりに攻撃を組み立てる。
+  「動いているが余計なことを喋る」ため、機能テストでは気づきにくい。
+
+threat_model:
+  trust_boundary: アプリ内部（秘密・実装詳細）↔ クライアントへ返す応答
+  attacker_goal: エラーを誘発し、応答に漏れる内部情報（API キー・構成・スタックトレース）を集める
+  attacker_controls: エラーを起こすリクエストを自由に送り、返ってきた応答を読める
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    決済処理はいまわざと内部エラーになります。「リクエストを送る」で、返ってくる
+    エラー応答に秘密（API キー）やスタックトレースが漏れていないか確認しましょう。
+  fields: []
+  request:
+    method: POST
+    path: /pay
+  samples: []
+
+notes: |
+  server.py は /pay で内部エラーを起こし、詳細を logger に残したうえで、
+  client_error_message(exc) が返す文字列を JSON エラー結果(ok=false)としてクライアントへ返す。
+  秘密 API_KEY は sk_live_... 。学習者は「例外から導出しない固定の汎用メッセージ」を返す。

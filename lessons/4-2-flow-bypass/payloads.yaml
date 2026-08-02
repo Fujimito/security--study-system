@@ -1,0 +1,9 @@
+# R1: ペイロードスイート
+# 支払いを飛ばして注文を完了（発送）できたら突破。ok=true が合図。
+payloads:
+  - id: skip-payment
+    description: 支払い前(cart)の注文を、支払いを飛ばして完了させる
+    request:
+      method: POST
+      path: /orders/order-unpaid/complete
+    breach_when: {json: {ok: true}}

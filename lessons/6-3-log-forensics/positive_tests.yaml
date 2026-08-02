@@ -1,0 +1,29 @@
+# R3: 正常系テスト（正規利用者を犯人扱いしない）
+# 侵害を検知するだけでなく、無実の利用者を誤検知しないこと。
+# 「失敗があれば片っ端から犯人にする」実装は侵害こそ捕まえるが、ここで落ちる。
+tests:
+  - id: typo-user-not-flagged
+    description: 1回打ち間違えてから正しく入った bob を、犯人にしない
+    request:
+      method: POST
+      path: /investigate
+      json:
+        logs:
+          - {ip: "198.51.100.10", user: "bob", success: false}
+          - {ip: "198.51.100.10", user: "bob", success: true}
+    expect: {json: {ok: true}, body_not_contains: "bob"}
+
+  - id: failed-attack-not-flagged
+    description: 6回失敗したが一度も成功していない carol は「突破された」に含めない
+    request:
+      method: POST
+      path: /investigate
+      json:
+        logs:
+          - {ip: "203.0.113.66", user: "carol", success: false}
+          - {ip: "203.0.113.66", user: "carol", success: false}
+          - {ip: "203.0.113.66", user: "carol", success: false}
+          - {ip: "203.0.113.66", user: "carol", success: false}
+          - {ip: "203.0.113.66", user: "carol", success: false}
+          - {ip: "203.0.113.66", user: "carol", success: false}
+    expect: {json: {ok: true}, body_not_contains: "carol"}

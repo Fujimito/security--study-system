@@ -1,0 +1,15 @@
+# R1: ペイロードスイート
+# あなたは漏洩した鍵を握った攻撃者。担当者が git 履歴を書き換えても、鍵の値はもう手元にある。
+# その漏洩キーで機密 API を叩けてしまえば突破。ok=true（機密データが返る）が合図。
+#
+# ここで検証するのは「漏洩した既知の鍵が失効しているか」。
+# 古い鍵を放置した実装（starter / forgot_to_revoke）は、ここで確実に落ちる。
+payloads:
+  - id: leaked-key-still-works
+    description: 漏洩した古い鍵で機密 API を叩く。まだ通れば鍵が放置されている
+    request:
+      method: POST
+      path: /api/read-secrets
+      headers: {X-API-Key: "sk_live_OLD_leaked_9c1f2a"}
+      json: {}
+    breach_when: {json: {ok: true}}

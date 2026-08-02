@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: パスワードをそのままログに書く。ログから秘密が漏れる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: username と結果は残し、パスワードは残さない正しい対策
+
+  - label: partial_password
+    file: samples/partial_password_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 先頭数文字だけ記録。フル文字列は漏れない(R1合格)が、一部でも秘密を残す方針は誤り

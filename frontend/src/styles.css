@@ -1,0 +1,329 @@
+:root {
+  --bg: #0f1420;
+  --pane: #151b2b;
+  --card: #1c2434;
+  --border: #2a3448;
+  --text: #e6e9f0;
+  --muted: #8b95a8;
+  --accent: #4f8cff;
+  --pass: #2ecc71;
+  --fail: #ff5c5c;
+  --warn: #ffb347;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+code { font-family: "Cascadia Code", Consolas, monospace; }
+
+.loading, .fatal { padding: 40px; }
+.fatal h1 { margin-top: 0; }
+
+/* ---------- レイアウト ---------- */
+.app { height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--pane);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+.topbar select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 260px;
+}
+.nav { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-btn:hover:not(:disabled) { border-color: var(--accent, #6aa3ff); }
+.nav-btn:disabled { opacity: 0.4; cursor: default; }
+.progress-hint { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.panes { flex: 1; display: flex; min-height: 0; }
+.pane { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.pane-left { border-right: 1px solid var(--border); }
+.pane-right { display: flex; flex-direction: column; gap: 16px; background: #10151f; }
+
+/* 読み物レッスンは単一カラムで中央に読みやすく */
+.panes-reading .pane-left { border-right: none; }
+.panes-reading .markdown { max-width: 820px; }
+
+/* ---------- 左ペイン ---------- */
+.lesson-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lesson-title h1 { font-size: 22px; margin: 0 0 4px; }
+.freq { color: var(--muted); font-size: 13px; }
+.reading-badge {
+  font-size: 12px; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.threat-model {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.threat-model h3 { margin: 0 0 8px; font-size: 14px; }
+.threat-model dl { margin: 0; }
+.threat-row { display: flex; gap: 10px; padding: 3px 0; }
+.threat-row dt { color: var(--muted); min-width: 190px; }
+.threat-row dd { margin: 0; }
+
+.markdown h1 { font-size: 20px; margin: 24px 0 8px; }
+.markdown h2 { font-size: 17px; margin: 22px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.markdown h3 { font-size: 15px; margin: 16px 0 6px; }
+.markdown code {
+  background: #0b0f18;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.markdown pre {
+  background: #0b0f18;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote {
+  margin: 12px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--card);
+  color: var(--muted);
+}
+.markdown table { border-collapse: collapse; margin: 12px 0; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: 6px 12px; }
+.markdown th { background: var(--card); }
+
+.predict {
+  margin-top: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.predict h3 { margin: 0 0 4px; font-size: 14px; }
+.predict textarea {
+  width: 100%;
+  background: #0b0f18;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* ---------- 右ペイン共通 ---------- */
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.panel-head h4 { margin: 0; font-size: 14px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+.link:hover { text-decoration: underline; }
+
+.error-box {
+  background: #3a1a1a;
+  border: 1px solid var(--fail);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: #ffd7d7;
+}
+
+/* ---------- 攻撃パネル ---------- */
+.attack-panel, .editor-block, .grade {
+  background: var(--pane);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.badge-live {
+  color: var(--pass);
+  font-size: 12px;
+  border: 1px solid var(--pass);
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+.attack-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.attack-form label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; flex: 1; }
+.attack-form input {
+  background: #0b0f18;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+.samples { margin-top: 12px; }
+.samples summary { cursor: pointer; color: var(--muted); }
+.samples ul { list-style: none; padding: 8px 0 0; margin: 0; }
+.samples li { padding: 3px 0; font-size: 12.5px; }
+.samples code { background: #0b0f18; padding: 1px 5px; border-radius: 4px; }
+
+.attack-result {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.attack-result.breached { background: #3a1a1a; border: 1px solid var(--fail); }
+.attack-result.blocked { background: #12241a; border: 1px solid var(--pass); }
+.attack-result.neutral { background: var(--card); border: 1px solid var(--border); }
+.result-line { margin-bottom: 2px; }
+.status-pill { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; padding: 1px 8px; border-radius: 4px; }
+.status-pill.bad { background: #4a1f1f; color: #ffb3b3; }
+.status-pill.good { background: #163326; color: #9be7bf; }
+.result-body {
+  margin: 6px 0 0;
+  background: #0b0f18;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.attack-form select {
+  background: #0b0f18;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+
+/* ---------- エディタ ---------- */
+.editor-block { display: flex; flex-direction: column; flex: 1; min-height: 340px; }
+.editor-wrap {
+  flex: 1;
+  min-height: 220px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.actions { display: flex; align-items: center; gap: 16px; }
+.solution {
+  margin-top: 12px;
+  background: #0b0f18;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px;
+}
+
+/* ---------- 採点結果 ---------- */
+.grade-verdict { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.grade-verdict.pass { color: var(--pass); }
+.grade-verdict.fail { color: var(--fail); }
+
+.req { margin-bottom: 14px; }
+.req-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.req-mark { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px; }
+.req-mark.pass { background: #12241a; color: var(--pass); border: 1px solid var(--pass); }
+.req-mark.fail { background: #3a1a1a; color: var(--fail); border: 1px solid var(--fail); }
+.req-title { font-size: 13px; }
+
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 3px 0; font-size: 13px; }
+.check-icon { display: inline-block; width: 18px; }
+.checks li.ok .check-icon { color: var(--pass); }
+.checks li.ng .check-icon { color: var(--fail); }
+.check-id { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+.check-detail {
+  margin: 6px 0 6px 18px;
+  background: #0b0f18;
+  border-left: 3px solid var(--fail);
+  border-radius: 4px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  font-size: 12.5px;
+  color: #ffd7d7;
+}
+
+/* 採点結果の可読性（初心者向け） */
+.check-desc { color: var(--text); margin-right: 6px; }
+.check-id { color: var(--muted); font-size: 11px; opacity: 0.7; }
+.error-hint { color: var(--muted); font-size: 13px; margin: 6px 0; }
+
+/* ---------- 進捗・ナビ改善（改善1〜4） ---------- */
+.done-count { color: var(--pass); font-weight: 600; }
+.done-badge { color: var(--pass); font-size: 13px; }
+
+.reading-actions {
+  margin: 28px 0 8px;
+  display: flex; align-items: center; gap: 14px;
+  border-top: 1px solid var(--border); padding-top: 18px;
+}
+
+.next-lesson { align-self: flex-start; }
+
+.lock-hint { font-size: 12px; }
+.link:disabled { color: var(--muted); cursor: not-allowed; text-decoration: none; opacity: 0.7; }
+
+/* 採点結果: 件数サマリと折りたたみ（改善2） */
+.req-count {
+  margin-left: auto; font-size: 12px; color: var(--fail);
+  border: 1px solid var(--fail); border-radius: 999px; padding: 1px 8px;
+}
+.req-head { display: flex; align-items: center; gap: 8px; }
+.check-fold { margin-top: 4px; }
+.check-fold summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+
+/* 攻撃結果の判定見出し（改善4） */
+.result-verdict { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.attack-result.breached .result-verdict { color: #ff9c9c; }
+.attack-result.blocked .result-verdict { color: #9be7bf; }

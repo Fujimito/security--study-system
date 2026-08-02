@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: クライアントの価格を信じ、数量も未検証。価格改ざん・負数がそのまま通る
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: サーバー価格で計算し、数量は1以上だけ許可する正しい対策
+
+  - label: blacklist_negative
+    file: samples/blacklist_negative_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 用意した攻撃(-1)は弾け機能も壊さないが、危険値の名指し（-2/0は通る）で方針が誤り

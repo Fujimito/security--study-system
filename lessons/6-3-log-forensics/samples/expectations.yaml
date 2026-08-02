@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 空リストを返すだけ。本物の侵害をまるごと見逃す。R1 が落とす
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 失敗しきい値+その後の成功で判定。侵害を検知し、正規利用者を誤検知しない正しい実装
+
+  - label: hardcoded_answers
+    file: samples/hardcoded_answers_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ テストの答え(alice,dave)を決め打ち。動的テストは通るがログを見ていない。R2 が落とす
+
+  - label: low_threshold
+    file: samples/low_threshold_app.py
+    expect: {R1: true, R2: true, R3: false}
+    note: ★重要★ しきい値1で判定。侵害は捕まえるが打ち間違いの正規利用者まで誤検知。R3 が落とす

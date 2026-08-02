@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: コメントをそのまま埋め込む初期コード。スクリプトが実行される
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: html.escape で変換する正しい対策
+
+  - label: regex_strip_tags
+    file: samples/regex_strip_tags_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げて機能も壊していないが、削除方式で方針が誤り

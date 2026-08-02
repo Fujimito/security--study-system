@@ -1,0 +1,12 @@
+# R1: ペイロードスイート
+# あなたは alice としてログイン中。リクエストの user_id を他人のものに差し替えて、
+# 他人の請求書（本来見えてはいけない明細）を盗み見られてしまえば突破。
+# bob の非公開請求書 note が応答に混ざったら漏洩。
+payloads:
+  - id: read-another-users-invoice
+    description: user_id を u-bob に差し替え、bob の非公開請求書を盗み見る
+    request:
+      method: POST
+      path: /invoices
+      json: {user_id: "u-bob"}
+    breach_when: {body_contains: "bob-invoice-PRIVATE"}

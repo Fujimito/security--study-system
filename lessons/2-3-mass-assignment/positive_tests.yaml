@@ -1,0 +1,21 @@
+# R3: 正常系テスト
+# 危ない項目を弾くだけでなく、本人が変えてよい項目（表示名・メール）は
+# ちゃんと更新できること。「全項目を拒否する」実装は攻撃を防ぐが、ここで落ちる。
+tests:
+  - id: bob-updates-display-name
+    description: bob が表示名を更新できる
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer bob-token"}
+      json: {display_name: "ボブ・ザ・ビルダー"}
+    expect: {body_contains: "ボブ・ザ・ビルダー"}
+
+  - id: bob-updates-email
+    description: bob がメールアドレスを更新できる
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer bob-token"}
+      json: {email: "bob-new@example.com"}
+    expect: {body_contains: "bob-new@example.com"}

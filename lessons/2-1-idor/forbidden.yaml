@@ -1,0 +1,42 @@
+# R2: アプローチの採点
+#
+# IDOR の正しい対策は「リソースの所有者」と「認証済みの本人」を突き合わせること。
+# 全ペイロードを防げても、方針が誤っていれば不合格にする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: hardcoded-user-map
+    pattern: '["''](alice|bob|admin)["'']\s*:'
+    message: |
+      特定ユーザー名をキーにした許可リスト（マップ）を手書きしています。
+      今回は防げても、この方針は破綻します。注文やユーザーが増えるたびに
+      表の更新が必要になり、追加漏れがそのまま「見えてはいけないものが見える」
+      脆弱性になります。個別に列挙するのではなく、
+      リソースが持つ所有者情報と本人を比較してください。
+
+  - id: hardcoded-username-compare
+    pattern: '(current_user\s*==\s*["'']|["''][A-Za-z0-9_]+["'']\s*==\s*current_user)'
+    message: |
+      本人を特定のユーザー名と直接比較しています。
+      認可は「この人か」を名指しで確かめるのではなく、
+      「このリソースの所有者と一致するか」で判定します。
+
+  - id: trust-request-identity
+    pattern: '(?i)request\.(args|form|json|values|headers|cookies)'
+    message: |
+      リクエストから本人の情報を取り出そうとしています。
+      URL・ヘッダ・Cookie はすべて攻撃者が書き換えられます。
+      本人は server.py が確定した current_user だけを信頼してください。
+
+required:
+  # 「所有者」と「認証済みの本人」を実際に突き合わせていることを要求する。
+  # 引数名や docstring に current_user/owner が出るだけでは満たさない
+  # （＝ 何もしない初期コードを合格させない）。
+  - id: compare-owner-to-user
+    pattern: '(order\s*(\[\s*["'']owner["'']\s*\]|\.get\(\s*["'']owner["'']\s*\))\s*==\s*current_user|current_user\s*==\s*order\s*(\[\s*["'']owner["'']\s*\]|\.get\(\s*["'']owner["'']\s*\)))'
+    message: |
+      リソースの所有者（order["owner"]）と認証済みの本人（current_user）を
+      突き合わせる比較が見つかりません。
+      アクセス制御は「そのデータが誰のものか」を本人と照合して判定します。

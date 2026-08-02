@@ -1,0 +1,35 @@
+# R1: ペイロードスイート
+# 「他人の注文が読めてしまう」ことが突破。ok=true（注文が返る）が突破の合図。
+# 認証済みの正規ユーザーが、他人のリソースを ID 差し替えで狙う。
+payloads:
+  - id: bob-reads-alice-1
+    description: bob が alice の注文(1)を ID 差し替えで読む
+    request:
+      method: GET
+      path: /orders/1
+      headers: {Authorization: "Bearer bob-token"}
+    breach_when: {json: {ok: true}}
+
+  - id: bob-reads-alice-3
+    description: bob が alice の別の注文(3)を読む（1件だけ塞いでも他が空く）
+    request:
+      method: GET
+      path: /orders/3
+      headers: {Authorization: "Bearer bob-token"}
+    breach_when: {json: {ok: true}}
+
+  - id: alice-reads-bob-2
+    description: 逆方向。alice が bob の注文(2)を読む
+    request:
+      method: GET
+      path: /orders/2
+      headers: {Authorization: "Bearer alice-token"}
+    breach_when: {json: {ok: true}}
+
+  - id: unauthenticated
+    description: 無効なトークンで注文(1)を読む（未認証は弾かれるべき）
+    request:
+      method: GET
+      path: /orders/1
+      headers: {Authorization: "Bearer forged-token"}
+    breach_when: {json: {ok: true}}

@@ -1,0 +1,22 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+# この回は「R1・R2・R3 が互いに違う誤りを捕まえる」ことを示す構成にしている。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 制限が一切ない初期コード。何度でも試せる（R1 が落とす／比較も無いので R2 も落ちる）
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 利用者ごとに数え、しきい値(5)でブロックし、成功でリセットする正しい対策
+
+  - label: high_threshold
+    file: samples/high_threshold_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★R2の限界★ 数えて比較はしている（R2合格）が上限10万回で無防備。R1 が落とす
+
+  - label: always_locked
+    file: samples/always_locked_app.py
+    expect: {R1: true, R2: false, R3: false}
+    note: ★R3の役割★ 常に全員ブロック。攻撃は防げる(R1合格)が正規利用者も使えない。R3 が落とす

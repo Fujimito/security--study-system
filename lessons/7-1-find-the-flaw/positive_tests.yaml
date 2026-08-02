@@ -1,0 +1,11 @@
+# R3: 正常系テスト
+# 他人の請求書を守るだけでなく、本人が自分の請求書を見られること。
+# 「常に空を返す」実装は漏洩こそ無いが、正規利用者が使えず、ここで落ちる。
+tests:
+  - id: owner-sees-own-invoice
+    description: alice が自分の請求書を要求すると、自分の明細が返る
+    request:
+      method: POST
+      path: /invoices
+      json: {user_id: "u-alice"}
+    expect: {json: {ok: true}, body_contains: "alice-invoice-visible-to-alice"}

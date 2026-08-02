@@ -1,0 +1,18 @@
+# R3: 正常系テスト
+# 攻撃を防げても、正規の名前解決ができなければ不合格。
+tests:
+  - id: lookup-ip
+    description: ループバックアドレスを引ける
+    request:
+      method: POST
+      path: /lookup
+      json: {host: "127.0.0.1"}
+    expect: {body_contains: "127.0.0.1"}
+
+  - id: lookup-localhost
+    description: localhost を引ける
+    request:
+      method: POST
+      path: /lookup
+      json: {host: "localhost"}
+    expect: {body_contains: "localhost"}

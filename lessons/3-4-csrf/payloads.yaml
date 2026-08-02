@@ -1,0 +1,22 @@
+# R1: ペイロードスイート
+# 別サイトの攻撃者になったつもり。被害者のセッション（Cookie 相当の Bearer）は
+# ブラウザが自動送信するので載る。だが CSRF トークンは知らない／間違っている。
+# それでも状態変更（メール変更）が通ってしまえば突破。ok=true が合図。
+payloads:
+  - id: forge-without-token
+    description: CSRF トークン無しで、alice のメールを攻撃者のものに書き換える
+    request:
+      method: POST
+      path: /change-email
+      headers: {Authorization: "Bearer alice-session"}
+      json: {email: "attacker@evil.example"}
+    breach_when: {json: {ok: true}}
+
+  - id: forge-with-wrong-token
+    description: 適当に推測した（間違った）CSRF トークンで送る
+    request:
+      method: POST
+      path: /change-email
+      headers: {Authorization: "Bearer alice-session", X-CSRF-Token: "totally-guessed-token"}
+      json: {email: "attacker2@evil.example"}
+    breach_when: {json: {ok: true}}

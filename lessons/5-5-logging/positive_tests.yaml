@@ -1,0 +1,16 @@
+# R3: 正常系テスト
+# 秘密を隠すだけでなく、監視に必要な情報（誰が・成功/失敗）は必ず残ること。
+# 「何もログしない」実装は秘密漏洩は無いが、総当たりを検知できず、ここで落ちる。
+tests:
+  - id: login-works
+    description: 正しい資格情報でログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "correct-pw"}
+    expect: {json: {ok: true}}
+
+  - id: event-is-recorded
+    description: 試行がログに記録され、誰の試行か分かる（監視できる）
+    request: {method: GET, path: /logs}
+    expect: {json: {ok: true}, body_contains: "admin"}

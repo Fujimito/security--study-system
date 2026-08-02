@@ -1,0 +1,53 @@
+id: 6-1-secret-rotation
+title: 秘密をコミットしてしまった（鍵のローテーション）
+chapter: 6
+chapter_title: 事故が起きた後
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  API キーやパスワードを誤ってリポジトリにコミットするのは、極めてよくある事故。
+  最悪の対応は「git の履歴だけ書き換えて、鍵はそのまま放置する」こと。
+  一度でも公開されれば、その鍵は"漏れたもの"として扱うしかない。唯一の正解は
+  鍵のローテーション（＝古い鍵を失効し、新しい鍵に置き換える）。
+
+threat_model:
+  trust_boundary: 公開された鍵を握った攻撃者 ↔ その鍵を受け付けるサービス
+  attacker_goal: 漏洩した API キーを使って、本人になりすまし機密データにアクセスし続ける
+  attacker_controls: 漏洩した鍵の値そのもの（git 履歴・ログ・スクショなどから入手済み）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「攻撃してみる」: あなたは漏洩した鍵を握った攻撃者。
+# 担当者は git の履歴を書き換え、ソースからは鍵を消した"つもり"。
+# だがその鍵はまだ有効かもしれない。試す。
+attack_form:
+  description: |
+    あなたは漏洩した API キーを握った攻撃者です。担当者は慌てて git の履歴を書き換え、
+    ソースコードからは鍵を削除しました。でも——その鍵、サービスはまだ受け付けて
+    いませんか？ 漏洩キーで機密 API を叩けてしまうか試しましょう。
+  fields:
+    - name: api_key
+      label: 使う API キー（漏洩したもの）
+      placeholder: "sk_live_OLD_leaked_9c1f2a"
+  request:
+    method: POST
+    path: /api/read-secrets
+    headers:
+      X-API-Key: "{api_key}"
+    json: {}
+  samples:
+    - {description: "漏洩した古い鍵で機密を読む", fields: {api_key: "sk_live_OLD_leaked_9c1f2a"}}
+    - {description: "適当な鍵（本来通ってはいけない）", fields: {api_key: "sk_live_random_guess_0000"}}
+    - {description: "再発行された新しい鍵（正規利用）", fields: {api_key: "sk_live_NEW_rotated_7b3e4d"}}
+
+notes: |
+  server.py は X-API-Key ヘッダの値を app.is_key_active(key) に渡し、有効なら機密データを返す。
+  漏洩した鍵は sk_live_OLD_leaked_9c1f2a、インシデント後に再発行した新しい鍵は
+  sk_live_NEW_rotated_7b3e4d。starter は古い鍵をまだ有効にしている（＝履歴だけ消して鍵を放置）。
+  学習者は「古い鍵を失効し、新しい鍵だけを許可リストで有効にする」を実装する。

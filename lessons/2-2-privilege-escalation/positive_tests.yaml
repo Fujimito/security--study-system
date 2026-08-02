@@ -1,0 +1,11 @@
+# R3: 正常系テスト
+# 一般ユーザーを弾くだけでなく、管理者はちゃんと管理者機能を使えること。
+# 「全員 403 にする」実装は攻撃を防ぐが、ここで落ちる。
+tests:
+  - id: admin-carol-opens-admin
+    description: admin の carol が管理者ページを開ける
+    request:
+      method: GET
+      path: /admin/users
+      headers: {Authorization: "Bearer carol-token"}
+    expect: {json: {ok: true}, body_contains: "alice@example.com"}

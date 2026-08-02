@@ -1,0 +1,27 @@
+# R3: 正常系テスト
+# 他人を弾くだけでなく、本人が自分の注文をちゃんと見られること。
+# 「全部 403 にする」実装は攻撃を防ぐが、ここで落ちる。
+tests:
+  - id: bob-reads-own-2
+    description: bob が自分の注文(2)を見られる
+    request:
+      method: GET
+      path: /orders/2
+      headers: {Authorization: "Bearer bob-token"}
+    expect: {json: {ok: true}, body_contains: "キーボード"}
+
+  - id: alice-reads-own-1
+    description: alice が自分の注文(1)を見られる
+    request:
+      method: GET
+      path: /orders/1
+      headers: {Authorization: "Bearer alice-token"}
+    expect: {json: {ok: true}, body_contains: "USB"}
+
+  - id: alice-reads-own-3
+    description: alice が自分の別の注文(3)を見られる
+    request:
+      method: GET
+      path: /orders/3
+      headers: {Authorization: "Bearer alice-token"}
+    expect: {json: {ok: true}, body_contains: "モニター"}

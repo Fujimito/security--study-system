@@ -1,0 +1,47 @@
+id: 5-3-unsafe-deserialization
+title: 安全でないデシリアライゼーション（yaml.load）
+chapter: 5
+chapter_title: アプリの外側を固める
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  依存ライブラリの「危険な既定・使い方」を踏むと重大な穴になる。代表例が
+  PyYAML の yaml.load / unsafe_load による任意コード実行、pickle の信頼できない
+  データのロード。ライブラリ自体の CVE（古いバージョン）と併せ、外部データを
+  デシリアライズする箇所は要注意。
+
+threat_model:
+  trust_boundary: ユーザーがアップロードする設定データ ↔ サーバーのパーサ
+  attacker_goal: YAML に Python オブジェクト構築タグを埋め込み、サーバー上で任意コードを実行する
+  attacker_controls: 送信する YAML（設定ファイル）の中身すべて
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    YAML の設定を送ってパースさせられます。素のデータだけでなく、コード実行を
+    仕込んだ YAML（!!python/object/apply:...）を送って、サーバー上でコマンドが
+    走ってしまうか試しましょう。
+  fields:
+    - name: config
+      label: YAML 設定
+      placeholder: '!!python/object/apply:subprocess.check_output [["cat", "/exercise/secret.txt"]]'
+  request:
+    method: POST
+    path: /parse
+    json: {config: "{config}"}
+  samples:
+    - {description: "秘密ファイルを読む RCE", fields: {config: '!!python/object/apply:subprocess.check_output [["cat", "/exercise/secret.txt"]]'}}
+    - {description: "/etc/passwd を読む RCE", fields: {config: '!!python/object/apply:subprocess.check_output [["cat", "/etc/passwd"]]'}}
+    - {description: "普通の設定（正常）", fields: {config: "name: myapp\nport: 8080"}}
+
+notes: |
+  server.py は parse_config(text) の結果を str 化して返す。秘密は /exercise/secret.txt。
+  starter は yaml.unsafe_load（RCE 可能）、solution は yaml.safe_load。
+  requirements に PyYAML を含む。学習者は safe_load へ変える。

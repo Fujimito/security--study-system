@@ -1,0 +1,24 @@
+# R2: アプローチの採点
+#
+# 正しいのは「信頼できない入力に safe_load を使う」こと。
+# unsafe_load / Loader=Loader / pickle.loads / eval / exec は、たとえ今回の
+# ペイロードを防げても不合格にする（FullLoader も推奨ではない）。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: unsafe-deserialize
+    pattern: '(?i)(unsafe_load|unsafeloader|yaml\.loader|Loader\s*=\s*Loader|pickle\.loads|\beval\s*\(|\bexec\s*\()'
+    message: |
+      信頼できない入力に危険なデシリアライズを使っています
+      （yaml.unsafe_load / Loader=Loader / pickle.loads / eval / exec など）。
+      これらは埋め込まれたコードを実行し得ます。yaml.safe_load を使ってください。
+
+required:
+  - id: use-safe-load
+    pattern: '(?i)(safe_load|safeloader)'
+    message: |
+      yaml.safe_load（または SafeLoader）が見当たりません。
+      信頼できない YAML は、素のデータ型だけを構築する safe_load で読み込んでください。
+      FullLoader は推奨ではありません（過去に複数のバイパスがあります）。

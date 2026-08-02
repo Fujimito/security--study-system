@@ -1,0 +1,43 @@
+id: 1-4-path-traversal
+title: パストラバーサル（ディレクトリトラバーサル）
+chapter: 1
+chapter_title: 入力を信じない
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  ファイル名・パスをユーザー入力から受け取る機能（ダウンロード・添付・テンプレート指定）で発生。
+  設定ファイルや認証情報の窃取に直結し、被害が大きい。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ アプリ ↔ サーバーのファイルシステム
+  attacker_goal: 公開ディレクトリの外にあるファイル（秘密情報・OS のファイル）を読む
+  attacker_controls: ファイル名として入力する文字列すべて（"../" や絶対パスも自由）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    公開ファイルを名前で閲覧するビューアです。ファイル名に細工をして、
+    公開ディレクトリの外にあるファイルまで読めてしまうか試しましょう。
+  fields:
+    - name: name
+      label: ファイル名
+      placeholder: "../secret.txt"
+  request:
+    method: POST
+    path: /read
+    json: {name: "{name}"}
+  samples:
+    - {description: "一つ上の秘密ファイル", fields: {name: "../secret.txt"}}
+    - {description: "OS のファイル", fields: {name: "/etc/passwd"}}
+    - {description: "公開ファイル（正常）", fields: {name: "report.txt"}}
+
+notes: |
+  公開ファイルは /exercise/files/ に、秘密ファイルは一つ上の /exercise/secret.txt に置いている。
+  os.path.join は絶対パスを渡されると BASE を無視して上書きする点も、この脆弱性の一因。

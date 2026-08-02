@@ -1,0 +1,64 @@
+id: 6-3-log-forensics
+title: ログから侵害の痕跡を探す（フォレンジック）
+chapter: 6
+chapter_title: 事故が起きた後
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  事故対応では「何が起きたか」をログから復元する。3-3 の総当たり・6-1 の鍵漏洩の後、
+  「いつ・どこから・誰がやられたか」を調べるのがフォレンジック。ここで問われるのは
+  検知の精度: 本物の侵害を見逃さず（R1）、正規利用者を誤って犯人扱いしない（R3）こと。
+
+threat_model:
+  trust_boundary: 蓄積されたログ（事実の記録）↔ 調査する運用者の検知ロジック
+  attacker_goal: 総当たりで侵入した痕跡を、大量のログに紛れ込ませて見逃させる
+  attacker_controls: 攻撃者はログを直接消せない前提。だが失敗の山に成功を1件紛れ込ませる
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「調べてみる」: 侵害調査。ログを渡すと find_compromised_accounts が
+# 「総当たりされた末に突破されたアカウント」を洗い出す。
+attack_form:
+  description: |
+    あなたは事故対応の担当者です。ログ（誰が・どこから試行し・成功したか）を渡すと、
+    あなたの検知ロジック find_compromised_accounts がそこから「総当たりで突破された
+    アカウント」を洗い出します。本物の侵害を見つけられるか、正規利用者を誤検知しないか、
+    下のサンプルで確かめましょう。
+  fields: []
+  request:
+    method: POST
+    path: /investigate
+    json:
+      logs:
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: false}
+        - {ip: "203.0.113.66", user: "alice", success: true}
+        - {ip: "198.51.100.10", user: "bob", success: false}
+        - {ip: "198.51.100.10", user: "bob", success: true}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+        - {ip: "203.0.113.66", user: "carol", success: false}
+  samples:
+    - description: "この事故ログを調べる（alice が突破されている）"
+      fields: {}
+
+notes: |
+  server.py は POST /investigate の json.logs を app.find_compromised_accounts(logs) に渡し、
+  戻り値（突破されたユーザー名のリスト）を compromised として返す。
+  ログ1件は {ip, user, success(bool)}。正解の定義: あるユーザーについて、しきい値以上の
+  失敗の「後」に成功が記録されている＝総当たりで突破された。alice は6回失敗→成功で該当。
+  bob は1回失敗→成功（打ち間違い）で非該当。carol は6回失敗だが成功なし（試行のみ）で非該当。
+  学習者は「失敗回数のしきい値 + その後の成功」で突破を判定する。

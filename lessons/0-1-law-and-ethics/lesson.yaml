@@ -1,0 +1,13 @@
+id: 0-1-law-and-ethics
+title: 法と倫理（最初に必ず読む）
+chapter: 0
+chapter_title: はじめに
+kind: reading           # 解説のみ（採点なし）。starter/solution/payloads は持たない
+frequency: common       # 🔴 頻出（＝必修）
+frequency_note: |
+  攻撃手法を学ぶ以上、これは必修。プロが新人を教えるなら最初の30分で必ず話す内容であり、
+  ここを外すと教育サイトではなく攻撃手法の解説サイトになってしまう。スキップ不可。
+
+notes: |
+  第0章 0-1。判断・知識型のため機械採点に載せず、reading レッスンとして解説のみを表示する
+  （企画書 方針3: debatable な判断を hard fail しない）。starter/solution/payloads を持たない。

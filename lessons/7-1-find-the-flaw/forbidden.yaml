@@ -1,0 +1,23 @@
+# R2: アプローチの採点
+#
+# 正しいのは「リクエストの user_id を信用せず、ログイン中の本人（current_user）を基準に
+# 請求書を返す」こと。特定の他人 ID を名指しで弾く（denylist）のは、別の他人には無力で誤り。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: hardcoded-user-id
+    pattern: '["''](u-alice|u-bob|u-carol|u-dave)["'']'
+    message: |
+      特定のユーザー ID を名指ししています。「u-bob だけ弾く」も「u-alice だけ返す」も、
+      別のユーザーがログイン・攻撃した瞬間に破綻します。ID を決め打ちせず、
+      ログイン中の本人（current_user）を基準に判定してください。
+
+required:
+  - id: base-on-current-user
+    pattern: 'current_user\s*[\[.]'
+    message: |
+      ログイン中の本人（current_user）を基準にしていません。
+      リクエストで指定された user_id ではなく、current_user["id"] の請求書だけを
+      返すようにしてください（要求された ID を信用しない）。

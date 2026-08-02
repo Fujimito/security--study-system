@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 無条件でキャンセル許可。発送済み・キャンセル済みまでキャンセルできる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: キャンセル可能な状態(pending/paid)だけを許可リストで通す正しい対策
+
+  - label: denylist_state
+    file: samples/denylist_state_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ shipped/cancelled を弾く"つもり"。用意した攻撃は防げるが未知の状態で抜ける方針

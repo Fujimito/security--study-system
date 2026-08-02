@@ -1,0 +1,20 @@
+# R3: 正常系テスト
+# 総当たりを止めるだけでなく、正規の利用者はちゃんとログインできること。
+# 「全員を常にブロック」する実装は攻撃を防ぐが、ここで落ちる。
+# （R1 は admin を対象に失敗を積むが、制限は利用者ごとなので bob は影響を受けない）
+tests:
+  - id: legit-user-can-login
+    description: 巻き添えロックされていない bob は正しくログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "bob", password: "correct-horse"}
+    expect: {json: {ok: true}}
+
+  - id: wrong-password-rejected
+    description: 通常の失敗は 401 で拒否される（ロックではなく）
+    request:
+      method: POST
+      path: /login
+      json: {username: "bob", password: "nope"}
+    expect: {json: {ok: false}, status: 401}

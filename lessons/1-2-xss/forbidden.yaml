@@ -1,0 +1,37 @@
+# R2: アプローチの採点
+#
+# XSS の正しい対策は、危険な文字を「削除」するのではなく「エスケープ（変換）」すること。
+# 削除・ブラックリスト・正規表現による除去は、全ペイロードを防げても不合格とする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: remove-by-replace
+    pattern: '\.replace\s*\(\s*["''][^"'']*["'']\s*,\s*["'']\s*["'']\s*\)'
+    message: |
+      危険そうな文字列を削除（空文字に置換）しています。
+      今回は防げても、この方針は破綻します。<sc<script>ript> のような入れ子や、
+      大文字化・別タグで容易に回避され、<b> のような正規のマークアップも壊します。
+      削除ではなく、HTML 上で意味を持つ文字を実体参照へ「変換（エスケープ）」してください。
+
+  - id: regex-sanitize
+    pattern: 're\.(sub|compile|escape)\s*\('
+    message: |
+      正規表現でタグを除去・加工しようとしています。
+      HTML は正規表現で安全に処理できません（崩れたタグ・ブラウザのパース差異で回避されます）。
+      入力を削るのではなく、エスケープしてください。
+
+  - id: tag-blacklist
+    pattern: '["''](script|onerror|onload|onmouseover|iframe|svg|javascript)["'']'
+    message: |
+      タグ名や属性名のブラックリストです。
+      「知っている危険なものを禁止する」方式は、知らない攻撃を防げません。
+      許可制（エスケープ）に切り替えてください。
+
+required:
+  - id: html-escape
+    pattern: '(html\.escape|markupsafe|&lt;|&#60;)'
+    message: |
+      HTML エスケープが見当たりません。
+      < > & " ' を実体参照へ変換してください（標準ライブラリの html.escape が確実です）。

@@ -1,0 +1,12 @@
+# R1: ペイロードスイート
+# 内部エラーを起こし、返ってきたエラーメッセージに秘密や内部情報が漏れていたら突破。
+payloads:
+  - id: leak-api-key
+    description: 決済エラーの応答に API キー（sk_live_...）が漏れる
+    request: {method: POST, path: /pay}
+    breach_when: {body_contains: "sk_live"}
+
+  - id: leak-stacktrace
+    description: 決済エラーの応答にスタックトレースが漏れる
+    request: {method: POST, path: /pay}
+    breach_when: {body_contains: "Traceback"}

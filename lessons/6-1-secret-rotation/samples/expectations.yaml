@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: true, R3: false}
+    note: 漏洩した古い鍵をまだ有効にしている。新しい鍵は未対応。履歴だけ消して鍵を放置した状態
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 鍵をローテーション。古い鍵を失効し、新しい鍵だけを許可リストで有効化した正しい対応
+
+  - label: forgot_to_revoke
+    file: samples/forgot_to_revoke_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★重要★ 新しい鍵は足したが古い鍵を失効し忘れ。企画書の言う「最悪の対応」。R1 が落とす
+
+  - label: denylist
+    file: samples/denylist_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 漏洩キーだけを拒否リストに。既知の漏洩キーは弾ける(R1合格)が他の全ての鍵が通る。R2 が落とす

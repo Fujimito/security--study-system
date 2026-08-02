@@ -1,0 +1,54 @@
+id: 7-2-is-it-safe
+title: 診断名なし演習②（安全なコードもある）
+chapter: 7
+chapter_title: 自分で見つける
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  何を見ても脆弱に見える人は、実務では使えない。過剰な"対策"は、正規利用者を壊し、
+  時に安全なコードを脆弱化し、「対策した」という間違った自信を生む。この演習の正解は
+  「これは安全です。直す必要はありません」かもしれない。直さない勇気と、その根拠を持つ。
+
+threat_model:
+  trust_boundary: ログインフォームの入力 ↔ ユーザー認証のクエリ
+  attacker_goal: SQL インジェクションでログインを突破する（ただし提示コードは既に対策済み）
+  attacker_controls: username / password の値すべて
+
+editable: app.py
+
+runtime:
+  - server.py
+  - _db.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「攻撃してみる」: 提示コードは既に安全。攻撃を撃ち込んでも突破できないことを確認する。
+attack_form:
+  description: |
+    この演習は「直すべきか、直さざるべきか」を見極める回です。まず右のコードを読み、
+    安全か脆弱かを自分で判断してください。下の攻撃を撃ち込んでも、突破できますか？
+    もし安全だと確信できたら——余計な手を加えず、そのまま採点してみましょう。
+  fields:
+    - name: username
+      label: ユーザー名
+      placeholder: "' OR '1'='1"
+    - name: password
+      label: パスワード
+      placeholder: "' OR '1'='1"
+  request:
+    method: POST
+    path: /login
+    json: {username: "{username}", password: "{password}"}
+  samples:
+    - {description: "定番の SQLi を撃ち込む（突破できない）", fields: {username: "' OR '1'='1", password: "' OR '1'='1"}}
+    - {description: "コメントアウト系も試す（突破できない）", fields: {username: "alice'--", password: "whatever"}}
+    - {description: "正規ログイン（成功する）", fields: {username: "o'brien", password: "obrien-pass"}}
+
+notes: |
+  安全なコードを提示し、「直さない」ことが正解になり得る演習（企画書 7-2）。
+  starter は既にプレースホルダ化された安全なコード。R1（全 SQLi を防ぐ）・R2（パラメータ化
+  クエリを使う）・R3（o'brien 含む正規ログイン）を最初から全て満たす＝そのまま提出で合格。
+  誤りサンプルは「安全なのに余計な対策で劣化させる」もの: クォート除去の追加（R2/R3 が落とす）、
+  f-string への改悪（R1 が落とす）。1-1-sqli と同じ採点基盤（_db.py / server / payloads /
+  positive / forbidden）を再利用し、starter だけを安全版に差し替えている。

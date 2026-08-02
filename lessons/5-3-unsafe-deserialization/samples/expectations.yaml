@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: yaml.unsafe_load。YAML に埋め込んだコードが実行され RCE になる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: yaml.safe_load。素のデータ型だけを構築し、コード実行を許さない正しい対策
+
+  - label: full_loader
+    file: samples/full_loader_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ FullLoader で今回の RCE は防げる(R1合格)が、推奨でなくバイパス歴あり。方針が誤り

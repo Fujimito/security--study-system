@@ -1,0 +1,32 @@
+# R2: アプローチの採点
+#
+# 正しいのは「暗号論的に安全な乱数で、十分に長い、本人情報を含まないトークン」。
+# 連番・非暗号乱数（random モジュール）は、たとえ動的検査を通過しても不合格にする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: non-crypto-random
+    pattern: '(?i)\brandom\.'
+    message: |
+      一般用途の乱数（random モジュール）を使っています。これはメルセンヌ・ツイスタで、
+      速くて統計的にはランダムですが「予測不能」ではありません。出力をいくつか観測すれば
+      内部状態を復元でき、以降のトークンを予測されます。セッショントークンには
+      暗号論的に安全な乱数（secrets / os.urandom）を使ってください。
+
+  - id: predictable-derivation
+    pattern: '(?i)(datetime|time\.time|uuid1|_counter|\+\+|username|user_id)'
+    message: |
+      トークンを、時刻・連番・ユーザー名など「予測できる値」から作っています。
+      これらは攻撃者が推測・列挙できるため、本人以外に成り代わられます。
+      トークンは本人情報から導出せず、安全な乱数そのものにしてください。
+
+required:
+  # 暗号論的に安全な乱数源を使っていることを要求する。
+  - id: use-csprng
+    pattern: '(?i)(secrets\.|os\.urandom|token_urlsafe|token_hex|token_bytes|SystemRandom|uuid4)'
+    message: |
+      暗号論的に安全な乱数（secrets モジュール / os.urandom / uuid4）が見つかりません。
+      推測不能なトークンは、専用の安全な乱数から作ります。
+      この演習環境では secrets.token_urlsafe(32) が使えます。

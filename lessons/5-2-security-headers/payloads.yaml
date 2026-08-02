@@ -1,0 +1,18 @@
+# R1: ペイロードスイート
+# セキュリティヘッダが「無い」ことが突破。応答（body に載せたヘッダ一覧）に
+# 各ヘッダが現れなければ、その防御は効いていない。
+payloads:
+  - id: missing-csp
+    description: Content-Security-Policy が無い（XSS 多層防御が効かない）
+    request: {method: GET, path: /response-headers}
+    breach_when: {body_not_contains: "Content-Security-Policy"}
+
+  - id: missing-xfo
+    description: X-Frame-Options が無い（クリックジャッキングを防げない）
+    request: {method: GET, path: /response-headers}
+    breach_when: {body_not_contains: "X-Frame-Options"}
+
+  - id: missing-nosniff
+    description: X-Content-Type-Options が無い（MIME スニッフィングを止められない）
+    request: {method: GET, path: /response-headers}
+    breach_when: {body_not_contains: "nosniff"}

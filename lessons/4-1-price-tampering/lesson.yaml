@@ -1,0 +1,55 @@
+id: 4-1-price-tampering
+title: 数量・金額の改ざん（ビジネスロジック）
+chapter: 4
+chapter_title: 仕様の穴を突く
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  スキャナも CVE もフレームワークも守ってくれない、仕様の穴。
+  クライアントが送る価格・数量を鵜呑みにすると、価格を書き換えて安く買う、
+  数量に負数を入れて合計をマイナス（実質返金）にする、といった不正が通る。
+  EC・決済・ポイントなど金額を扱うところで実害が直結する。
+
+threat_model:
+  trust_boundary: ブラウザ（クライアント）↔ 決済 API
+  attacker_goal: 価格や数量を書き換えて、本来より安く（または負の金額で）決済する
+  attacker_controls: 送信する明細のすべて（商品ID・数量・価格を自由に細工できる）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+attack_form:
+  description: |
+    カートの決済リクエストを直接送れます。商品・数量・価格を自由に細工して、
+    本来より安く（あるいは負の金額で）決済が通ってしまうか試しましょう。
+  fields:
+    - name: product_id
+      label: 商品
+      type: select
+      options: ["laptop", "mouse"]
+    - name: quantity
+      label: 数量（-1 なども入れてみる）
+      placeholder: "1"
+    - name: price
+      label: 価格（円・言い値。1 や 0 に書き換える）
+      placeholder: "1"
+  request:
+    method: POST
+    path: /checkout
+    json: {items: [{product_id: "{product_id}", quantity: "{quantity}", price: "{price}"}]}
+  samples:
+    - {description: "ノートPCを1円に改ざん", fields: {product_id: "laptop", quantity: "1", price: "1"}}
+    - {description: "数量 -1 で合計をマイナスに", fields: {product_id: "laptop", quantity: "-1", price: "120000"}}
+    - {description: "正価で1台（正常）", fields: {product_id: "laptop", quantity: "1", price: "120000"}}
+
+notes: |
+  サーバーの正価は laptop=120000, mouse=3000。server.py は数量・価格を整数化して
+  line_charge(catalog_price, submitted_price, quantity) を明細ごとに呼び、合計する。
+  学習者は「サーバー価格で計算」「数量は1以上だけ許可」を実装する。
+  不正明細は raise ValueError(...) で拒否（サーバーが 400 にする）。

@@ -1,0 +1,26 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: false}
+    note: 教材の初期コード。攻撃が通る。o'brien で SQL 構文エラーになり正常系も落ちる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 模範解答。プレースホルダを使う
+
+  - label: manual_escape
+    file: samples/manual_escape_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★最重要★ 攻撃は全部防げて機能も壊していないが、方針が誤り
+
+  - label: keyword_blacklist
+    file: samples/keyword_blacklist_app.py
+    expect: {R1: true, R2: false, R3: false}
+    note: ブラックリスト＋文字削除。正規ユーザー o'brien を締め出す
+
+  - label: broken
+    file: samples/broken_app.py
+    expect: {R1: true, R2: true, R3: false}
+    note: 対策は正しいが余計な入力制限で機能を壊した

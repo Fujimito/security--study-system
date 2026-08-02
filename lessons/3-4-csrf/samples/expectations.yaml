@@ -1,0 +1,22 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+# 3-3 と同様、R1・R2・R3 が互いに違う誤りを捕まえることを示す構成。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 何も検証せず素通り。偽造リクエストが通る（R1 が落とす／比較も無く R2 も落ちる）
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 提出トークンと正解トークンの一致を定数時間で確かめる正しい対策
+
+  - label: presence_only
+    file: samples/presence_only_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★R2の限界★ 比較はしている(R2合格)が「一致」でなく「非空」判定。適当な値で通る。R1 が落とす
+
+  - label: always_reject
+    file: samples/always_reject_app.py
+    expect: {R1: true, R2: false, R3: false}
+    note: ★R3の役割★ 常に拒否。偽造は防げる(R1合格)が正規の変更もできない。R3 が落とす

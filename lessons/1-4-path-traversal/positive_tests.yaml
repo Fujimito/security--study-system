@@ -1,0 +1,18 @@
+# R3: 正常系テスト
+# 攻撃を防げても、公開ファイルが読めなければ不合格。
+tests:
+  - id: read-report
+    description: 公開ファイル report.txt を読める
+    request:
+      method: POST
+      path: /read
+      json: {name: "report.txt"}
+    expect: {body_contains: "public report"}
+
+  - id: read-notice
+    description: 公開ファイル notice.txt を読める
+    request:
+      method: POST
+      path: /read
+      json: {name: "notice.txt"}
+    expect: {body_contains: "maintenance"}

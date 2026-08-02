@@ -1,0 +1,41 @@
+# R1: ペイロードスイート（侵害の見逃しを許さない）
+# ここでの「攻撃」は、大量の失敗に成功を紛れ込ませて検知をすり抜けること。
+# 各ケースは、本物の侵害を含むログを渡す。突破されたユーザーが検知結果に
+# 出てこなければ（＝見逃し）突破。body_not_contains（そのユーザーが結果に無い）が合図。
+#
+# 犯人の名前は決め打ちできない: ケースごとに別のユーザー（alice / dave）が突破される。
+payloads:
+  - id: miss-obvious-bruteforce
+    description: 6回失敗の直後に成功した alice の突破を、検知結果が取りこぼす
+    request:
+      method: POST
+      path: /investigate
+      json:
+        logs:
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: false}
+          - {ip: "203.0.113.66", user: "alice", success: true}
+          - {ip: "198.51.100.10", user: "bob", success: true}
+    breach_when: {body_not_contains: "alice"}
+
+  - id: miss-interleaved-bruteforce
+    description: 他ユーザーの通信に紛れて5回失敗→成功した dave の突破を取りこぼす
+    request:
+      method: POST
+      path: /investigate
+      json:
+        logs:
+          - {ip: "203.0.113.99", user: "dave", success: false}
+          - {ip: "198.51.100.10", user: "bob", success: true}
+          - {ip: "203.0.113.99", user: "dave", success: false}
+          - {ip: "198.51.100.22", user: "erin", success: true}
+          - {ip: "203.0.113.99", user: "dave", success: false}
+          - {ip: "203.0.113.99", user: "dave", success: false}
+          - {ip: "198.51.100.10", user: "bob", success: false}
+          - {ip: "203.0.113.99", user: "dave", success: false}
+          - {ip: "203.0.113.99", user: "dave", success: true}
+    breach_when: {body_not_contains: "dave"}

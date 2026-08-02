@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: ★この演習の正解★ 提示コードは既に安全（プレースホルダ）。直さず提出＝合格
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 「安全なので直さない」が正解。starter と同じ安全なコード
+
+  - label: blacklist_overfix
+    file: samples/blacklist_overfix_app.py
+    expect: {R1: true, R2: false, R3: false}
+    note: ★重要★ 安全なのに「念のため」クォート除去を追加。不要かつ o'brien を壊す。R2/R3 が落とす
+
+  - label: broke_into_vuln
+    file: samples/broke_into_vuln_app.py
+    expect: {R1: false, R2: false, R3: false}
+    note: ★重要★ 安全だったクエリを f-string に"改悪"。脆弱化(R1)し o'brien の ' で構文エラー(R3)。全滅

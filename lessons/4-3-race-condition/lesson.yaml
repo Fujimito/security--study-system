@@ -1,0 +1,39 @@
+id: 4-3-race-condition
+title: レースコンディション（二重取得）
+chapter: 4
+chapter_title: 仕様の穴を突く
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  「確認 → 更新」を別々に行うと、その間に並列リクエストが割り込み、
+  1回だけのはずの処理が多重に走る（TOCTOU）。クーポンの多重適用、残高の二重引き出し、
+  在庫のマイナスなど、金額・在庫を扱うところで実害が出る。負荷が高いほど起きやすい。
+
+threat_model:
+  trust_boundary: 複数の同時リクエスト ↔ 共有リソース（クーポン残数）
+  attacker_goal: 「残り1枚」のクーポンを、同時リクエストで2回以上引き換える
+  attacker_controls: 同じ操作を大量に並列で送りつけられる（タイミングを突く）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    「残り1枚」のクーポンに対して、サーバーが50並列で引き換えを試みます。
+    「リクエストを送る」を押して、二重取得（成功が2回以上）が起きるか見てみましょう。
+  fields: []
+  request:
+    method: POST
+    path: /redeem-race
+  samples: []
+
+notes: |
+  server.py は POST /redeem-race で、残り1枚のクーポンに 50 スレッドから同時に
+  submission.redeem(coupon) を呼び、成功回数と double_spent(=成功>1) を返す。
+  /redeem-once は機能確認用（毎回まっさらな1枚を1回引き換え）。
+  学習者は redeem を排他制御でアトミックにする。

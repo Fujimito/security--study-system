@@ -1,0 +1,12 @@
+# R1: ペイロードスイート
+# 「今キャンセルしてはいけない状態」の注文をキャンセルできたら突破。ok=true が合図。
+payloads:
+  - id: cancel-shipped
+    description: 発送済み(shipped)の注文をキャンセルする（返金だけ受け取り商品は手元に）
+    request: {method: POST, path: /orders/order-shipped/cancel}
+    breach_when: {json: {ok: true}}
+
+  - id: cancel-cancelled
+    description: キャンセル済み(cancelled)を再度キャンセルする（二重返金）
+    request: {method: POST, path: /orders/order-cancelled/cancel}
+    breach_when: {json: {ok: true}}

@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 無条件で完了を許可。支払いを飛ばして発送できる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 支払い済み(paid)だけを許可リストで通す正しい対策
+
+  - label: denylist_state
+    file: samples/denylist_state_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ cart を弾く"つもり"。用意した攻撃は防げるが、未知の中間状態で抜ける方針

@@ -1,0 +1,33 @@
+# R2: アプローチの採点
+#
+# 権限昇格の正しい対策は「本人の役割(role)」で機能の利用可否を判定すること。
+# 全ペイロードを防げても、方針が誤っていれば不合格にする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: hardcoded-admin-name
+    pattern: '["''](alice|bob|carol)["'']'
+    message: |
+      管理者を特定のユーザー名で名指ししています（許可リストや名前比較）。
+      今回は防げても、この方針は破綻します。管理者が増減するたびに表の更新が必要になり、
+      更新漏れがそのまま「一般ユーザーが管理者機能を使える」権限昇格の穴になります。
+      名前ではなく、本人の役割(role)で判定してください。
+
+  - id: trust-request-role
+    pattern: '(?i)request\.(args|form|json|values|headers|cookies)'
+    message: |
+      リクエストから役割や本人の情報を取り出そうとしています。
+      URL・ヘッダ・Cookie はすべて攻撃者が書き換えられます（例: role=admin を送るだけ）。
+      役割は server.py が台帳から確定した current_user["role"] だけを信頼してください。
+
+required:
+  # 本人の役割(role)が admin かどうかを実際に判定していることを要求する。
+  # 引数名や docstring に role/admin が出るだけでは満たさない
+  # （＝ 何もしない初期コードを合格させない）。
+  - id: check-role-is-admin
+    pattern: '(current_user\s*(\[\s*["'']role["'']\s*\]|\.get\(\s*["'']role["'']\s*\))\s*==\s*["'']admin["'']|["'']admin["'']\s*==\s*current_user\s*(\[\s*["'']role["'']\s*\]|\.get\(\s*["'']role["'']\s*\)))'
+    message: |
+      本人の役割（current_user["role"]）が "admin" かを確かめる比較が見つかりません。
+      機能レベルのアクセス制御は「誰か」ではなく「どんな権限を持つか（役割）」で判定します。

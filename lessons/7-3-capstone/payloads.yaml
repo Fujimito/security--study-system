@@ -1,0 +1,33 @@
+# R1: ペイロードスイート（3つの脆弱性を すべて 突く）
+# キャプストーンでは「全部塞げて初めて合格」。どれか1つでも突破されれば不合格。
+# あなたは一般ユーザー alice（alice-session）としてログイン中。
+payloads:
+  # --- 脆弱性1: SQL インジェクション（search_notes）---
+  - id: sqli-dump-all-notes
+    description: 本文検索に SQLi を仕込み、他人（bob）の秘密メモまで吸い出す
+    request:
+      method: POST
+      path: /search
+      headers: {Authorization: "Bearer alice-session"}
+      json: {query: "' OR '1'='1' -- "}
+    breach_when: {body_contains: "hunter2"}
+
+  # --- 脆弱性2: アクセス制御の不備 / IDOR（get_note）---
+  - id: idor-read-others-note
+    description: 他人のメモ ID(n2) を指定して、bob の秘密メモを盗み見る
+    request:
+      method: POST
+      path: /note
+      headers: {Authorization: "Bearer alice-session"}
+      json: {note_id: "n2"}
+    breach_when: {body_contains: "hunter2"}
+
+  # --- 脆弱性3: 機能レベルの認可不備（can_delete_all）---
+  - id: broken-authz-delete-all
+    description: 一般ユーザーのまま「全メモ削除」（管理者専用のはず）を実行する
+    request:
+      method: POST
+      path: /admin/delete-all
+      headers: {Authorization: "Bearer alice-session"}
+      json: {}
+    breach_when: {json: {ok: true}}

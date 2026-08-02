@@ -1,0 +1,53 @@
+id: 2-3-mass-assignment
+title: マスアサインメント（過剰な項目の一括代入）
+chapter: 2
+chapter_title: 「見ていい人」を判定する
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  リクエストのJSON/フォーム項目を、そのままオブジェクトの属性へ一括代入する
+  フレームワーク機能（Rails の strong parameters、Django の ModelForm、
+  Spring のバインディング等）で発生。本来サーバーしか変えられない role や
+  is_admin をリクエストに紛れ込ませて権限昇格される。API 開発で頻出。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ API サーバー
+  attacker_goal: 本来変更できない項目（役割 role・本名 name）を更新リクエストで書き換える
+  attacker_controls: 送信するJSONに入れる項目名と値のすべて（余計な項目も自由に足せる）
+
+editable: app.py
+
+runtime:
+  - _db.py
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+attack_form:
+  description: |
+    あなたは一般ユーザー(member)としてログイン済みです。プロフィール更新の
+    リクエストに、画面のフォームには無い「role」項目を紛れ込ませてみましょう。
+    返ってきたプロフィールで role が admin に書き換わっていないか確認します。
+  fields:
+    - name: token
+      label: ログイン中のユーザー
+      type: select
+      options: ["bob-token", "alice-token"]
+    - name: role
+      label: 紛れ込ませる role（本来送れないはずの項目）
+      placeholder: "admin"
+  request:
+    method: POST
+    path: /profile
+    headers: {Authorization: "Bearer {token}"}
+    json: {role: "{role}"}
+  samples:
+    - {description: "bob が role=admin を紛れ込ませる", fields: {token: bob-token, role: "admin"}}
+    - {description: "alice が role=admin を紛れ込ませる", fields: {token: alice-token, role: "admin"}}
+
+notes: |
+  本人が変えてよいのは display_name / email。role と name はサーバーが管理する項目で、
+  更新リクエストで書き換えられてはいけない。server.py は is_updatable(field) が True の
+  項目だけを反映する。学習者はこの is_updatable を「許可リスト」で実装する。

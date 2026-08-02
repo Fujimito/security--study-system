@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 3つの脆弱性（SQLi / IDOR / 認可不備）が全て残っている状態。R1・R2 が落とす
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 3つの脆弱性をすべて正しく直した模範解答
+
+  - label: partial_fix
+    file: samples/partial_fix_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★重要★ SQLi と認可は直したが IDOR を残した。1つでも残れば不合格。R1 が落とす
+
+  - label: overfix_blacklist
+    file: samples/overfix_blacklist_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 3つとも塞いだが SQLi 対策に不要なクォート除去を追加。有害な手当て。R2 が落とす

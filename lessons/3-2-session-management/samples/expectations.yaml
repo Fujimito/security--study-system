@@ -1,0 +1,17 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+# わざと不正な提出を流し、R1/R2/R3 の判定が期待どおりかを突き合わせる。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 連番トークン。session-1=admin と誰でも推測でき、成り代われる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: secrets.token_urlsafe による推測不能なトークン
+
+  - label: predictable_random
+    file: samples/predictable_random_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 連番ではないので推測ペイロードは当たらないが、非暗号乱数で予測可能

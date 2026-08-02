@@ -1,0 +1,30 @@
+# R2: アプローチの採点
+#
+# 正しいのは「金額はサーバーの価格表で計算」＋「数量は範囲で許可（1以上だけ通す）」。
+# クライアントの価格を使う実装や、危ない数量を名指しで弾くブラックリストは、
+# たとえ用意したペイロードを防げても不合格にする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: trust-client-price
+    pattern: '(submitted_price\s*\*|\*\s*submitted_price)'
+    message: |
+      クライアントが送ってきた価格（submitted_price）で金額を計算しています。
+      価格はいくらでも書き換えられるので、1円で高額商品を買えてしまいます。
+      金額は必ずサーバーの価格表（catalog_price）で計算してください。
+
+required:
+  - id: use-catalog-price
+    pattern: '(catalog_price\s*\*|\*\s*catalog_price)'
+    message: |
+      サーバーの権威ある価格（catalog_price）で金額を計算していません。
+      クライアントの言い値ではなく、サーバー側で引いた価格を使ってください。
+
+  - id: range-check-quantity
+    pattern: '(<\s*1|<=\s*0|>=\s*1|>\s*0|1\s*<=|0\s*<)'
+    message: |
+      数量を「範囲」で検証していません（例: quantity < 1 なら拒否）。
+      「-1 を弾く」のような危ない値の名指し（ブラックリスト）は、-2 や 0 で抜けます。
+      「1以上だけ許す」という許可の形で検証してください。

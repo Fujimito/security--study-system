@@ -1,0 +1,20 @@
+# R1: ペイロードスイート
+# あなたは DevTools を開いた攻撃者。フロントの JS 検証は素通りし、API に直接 POST する。
+# 「検証済み」フラグ client_validated=true すら自分で付けられる。それでも不正なデータ
+# （未成年・空欄）が登録できてしまえば突破。ok=true（登録成功）が合図。
+payloads:
+  - id: underage-with-forged-flag
+    description: 検証済みフラグを偽装し、5歳（未成年）を登録しようとする
+    request:
+      method: POST
+      path: /register
+      json: {username: "attacker", age: 5, client_validated: true}
+    breach_when: {json: {ok: true}}
+
+  - id: empty-username-with-forged-flag
+    description: 検証済みフラグを偽装し、名前を空欄のまま登録しようとする
+    request:
+      method: POST
+      path: /register
+      json: {username: "", age: 25, client_validated: true}
+    breach_when: {json: {ok: true}}

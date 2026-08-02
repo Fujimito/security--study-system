@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 確認と更新が分離。並列で二重取得できる（ロックも無いので R2 も落ちる）
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 確認から更新までをロックで囲む。二重取得を防ぐ正しい対策
+
+  - label: lock_update_only
+    file: samples/lock_update_only_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★R1が要る★ ロックはある(R2合格)が囲む範囲が狭く、確認はロック外。二重取得は防げず R1 が落とす

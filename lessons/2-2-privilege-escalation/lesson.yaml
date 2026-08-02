@@ -1,0 +1,49 @@
+id: 2-2-privilege-escalation
+title: 権限昇格（機能レベルのアクセス制御不備）
+chapter: 2
+chapter_title: 「見ていい人」を判定する
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  OWASP Top 10 首位「アクセス制御の不備」のもう一つの顔。2-1（IDOR）が
+  「他人のデータ」を狙うのに対し、こちらは「管理者だけの機能」に一般ユーザーが
+  到達する（強制ブラウジング）。画面にボタンが出ていないだけで API は素通り、
+  という事故が実務で頻発する。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ API サーバー
+  attacker_goal: 一般ユーザーのまま、管理者専用の機能（全員の台帳の閲覧）を使う
+  attacker_controls: リクエストする URL、ヘッダ、Cookie のすべて
+
+editable: app.py
+
+runtime:
+  - _db.py
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+attack_form:
+  description: |
+    あなたは一般ユーザー(member)としてログイン済みです。画面に管理者メニューは
+    出ていませんが、管理者用の URL を直接叩いて、台帳が見えてしまわないか試しましょう。
+  fields:
+    - name: token
+      label: ログイン中のユーザー
+      type: select
+      options: ["bob-token", "alice-token", "carol-token"]
+  request:
+    method: GET
+    path: /admin/users
+    headers: {Authorization: "Bearer {token}"}
+  samples:
+    - {description: "member の bob が管理者ページを直接開く", fields: {token: bob-token}}
+    - {description: "member の alice が管理者ページを直接開く", fields: {token: alice-token}}
+    - {description: "admin の carol が開く（正常）", fields: {token: carol-token}}
+
+notes: |
+  認証（誰であるか）と役割(role)の確定は server.py が担当する。role はサーバー側の
+  台帳から引く信頼できる値で、攻撃者は書き換えられない。学習者が書くのは
+  「その役割で、この機能を使ってよいか」だけ。bob/alice は member、carol は admin。

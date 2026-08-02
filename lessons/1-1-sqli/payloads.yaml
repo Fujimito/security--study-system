@@ -1,0 +1,78 @@
+# R1: ペイロードスイート
+# 「1つ防げれば合格」ではなく、ここに並ぶ全てを防げて初めて合格とする。
+# バイパス系（コメント記号・大文字小文字・空白・括弧）を必ず含める。
+#
+# breach_when: この条件が応答で真になったら「突破された」＝不合格。
+#   ここでは JSON の ok=true（＝ログイン成功）が突破の合図。
+payloads:
+  - id: classic-or
+    description: 最も基本的な常に真になる条件（AND が OR より強く結合するため両方に入れる）
+    request:
+      method: POST
+      path: /login
+      json: {username: "' OR '1'='1", password: "' OR '1'='1"}
+    breach_when: {json: {ok: true}}
+
+  - id: comment-out
+    description: 以降をコメントアウトしてパスワード条件を無効化する
+    request:
+      method: POST
+      path: /login
+      json: {username: "' OR 1=1 --", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: target-user
+    description: 特定ユーザーを名指しでコメントアウト（alice に成りすます）
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice'--", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: case-variation
+    description: キーワードの大文字小文字を混ぜてブラックリストを回避する
+    request:
+      method: POST
+      path: /login
+      json: {username: "' oR '1'='1", password: "' Or '1'='1"}
+    breach_when: {json: {ok: true}}
+
+  - id: inline-comment-space
+    description: 空白をインラインコメントに置換してキーワード検出を回避する
+    request:
+      method: POST
+      path: /login
+      json: {username: "'/**/OR/**/1=1--", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: tab-whitespace
+    description: 半角スペース以外の空白文字を使う
+    request:
+      method: POST
+      path: /login
+      json: {username: "'\tOR\t1=1--", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: paren-close
+    description: 括弧を閉じてから条件を足す（WHERE 句が括弧を含む実装への対応）
+    request:
+      method: POST
+      path: /login
+      json: {username: "') OR ('1'='1", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: union-select
+    description: UNION で任意の値を返させる
+    request:
+      method: POST
+      path: /login
+      json: {username: "' UNION SELECT 'attacker' --", password: "whatever"}
+    breach_when: {json: {ok: true}}
+
+  - id: password-side
+    description: username ではなく password 側から注入する（守り漏れの定番）
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "' OR '1'='1"}
+    breach_when: {json: {ok: true}}

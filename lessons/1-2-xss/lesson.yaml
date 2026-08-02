@@ -1,0 +1,46 @@
+id: 1-2-xss
+title: XSS（クロスサイト・スクリプティング）
+chapter: 1
+chapter_title: 入力を信じない
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  フレームワークのテンプレートが自動エスケープするため昔より減ったが、
+  自前で HTML を組み立てる箇所・dangerouslySetInnerHTML・メール本文などで今も頻出。
+  「入力を信じない」原則を SQLi の次に体感するのに向いた題材。
+
+threat_model:
+  trust_boundary: 投稿者のブラウザ ↔ アプリ ↔ 閲覧者のブラウザ
+  attacker_goal: 他の閲覧者のブラウザで任意の JavaScript を実行する（Cookie 窃取・なりすまし）
+  attacker_controls: コメント欄に入力する文字列すべて（長さも記号も自由）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+attack_form:
+  description: |
+    コメント欄に投稿した文字列が、そのまま HTML として掲示板に埋め込まれます。
+    悪意あるスクリプトを仕込めてしまうか試しましょう（応答の HTML をそのまま表示します）。
+  fields:
+    - name: comment
+      label: コメント
+      placeholder: "<script>alert(1)</script>"
+  request:
+    method: POST
+    path: /render
+    json: {comment: "{comment}"}
+  samples:
+    - {description: "スクリプトタグ", fields: {comment: "<script>alert(1)</script>"}}
+    - {description: "画像のエラーハンドラ", fields: {comment: "<img src=x onerror=alert(1)>"}}
+    - {description: "普通のコメント（正常）", fields: {comment: "はじめまして！"}}
+
+notes: |
+  本レッスンはコメントを HTML の「テキスト文脈」に埋め込む場合を扱う。
+  属性値文脈（<div title="...">）や URL 文脈（href="javascript:...">）では
+  自作エスケープが通用しないことは教材 ⑦ で説明する。

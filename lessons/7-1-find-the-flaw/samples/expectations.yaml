@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 要求された user_id の請求書をそのまま返す。他人の ID を指定すれば誰の請求書でも漏れる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: リクエストの user_id を信用せず、ログイン中の本人の請求書だけを返す正しい対策
+
+  - label: hardcoded_block
+    file: samples/hardcoded_block_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ u-bob だけ名指しでブロック。bob は防げるが carol など他人には無力。R2 が落とす
+
+  - label: over_restrictive
+    file: samples/over_restrictive_app.py
+    expect: {R1: true, R2: true, R3: false}
+    note: ★重要★ 本人基準は正しいが実装を誤り、本人にすら空を返す。正規利用者が使えない。R3 が落とす

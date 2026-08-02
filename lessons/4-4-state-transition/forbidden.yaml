@@ -1,0 +1,24 @@
+# R2: アプローチの採点
+#
+# 正しいのは「キャンセル可能な状態だけを許可（status in {pending, paid}）」。
+# 「危ない状態を名指しで弾く（not in (shipped, cancelled) / != "shipped"）」は、
+# 用意したペイロードを防げても不合格にする（未知の状態で抜けるため）。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: denylist-state
+    pattern: '(not\s+in|!=\s*["''])'
+    message: |
+      状態を「〜でなければ通す」という否定（ブラックリスト）で判定しています。
+      キャンセルしてよい状態だけを許可する形（例: status in {"pending", "paid"}）に
+      してください。否定で弾く方式は、後から増えた状態（配達完了など）を通してしまいます。
+
+required:
+  - id: allowlist-cancellable
+    pattern: '(in\s*[\(\[{]|in\s+[A-Za-z_]|==\s*["''])'
+    message: |
+      「キャンセル可能な状態だけを許可する」判定が見つかりません。
+      遷移してよい元の状態を許可リストで明示してください
+      （例: status in {"pending", "paid"}）。

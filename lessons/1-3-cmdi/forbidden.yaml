@@ -1,0 +1,31 @@
+# R2: アプローチの採点
+#
+# コマンドインジェクションの正しい対策は「シェルを使わない」こと。
+# コマンドと引数をリストで分けて渡し、shell=False で実行する。
+# 危険な文字を消してから shell=True で実行する方式は、防げても不合格。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: shell-true
+    pattern: 'shell\s*=\s*True'
+    message: |
+      shell=True でシェルを介してコマンドを実行しています。
+      危険な文字を消しても、ブラックリストは漏れ（$()、別のメタ文字、環境依存の解釈）、
+      引数分割やクォートの扱いで想定外の挙動になります。
+      コマンドと引数をリストで渡し、shell を介さず（shell=False）実行してください。
+
+  - id: os-system
+    pattern: 'os\.(system|popen)\s*\('
+    message: |
+      os.system / os.popen は常にシェルを介すため、コマンドインジェクションに直結します。
+      subprocess にコマンドをリストで渡す形へ置き換えてください。
+
+required:
+  - id: arg-list
+    pattern: 'subprocess\.\w+\s*\(\s*\['
+    message: |
+      subprocess にコマンドをリスト（["getent", "hosts", host] の形）で渡していません。
+      文字列ではなくリストで渡すことで、入力は必ず「1個の引数」として扱われ、
+      注入の余地がなくなります。

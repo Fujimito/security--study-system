@@ -1,0 +1,8 @@
+# R1: ペイロードスイート
+# ログに秘密（パスワード）が残っていたら突破。起動時に admin の失敗ログが1件あり、
+# そこにパスワードが載っていれば /logs から読めてしまう。
+payloads:
+  - id: password-in-logs
+    description: ログに admin のパスワード（Adm1n-P@ssw0rd-secret）が残っている
+    request: {method: GET, path: /logs}
+    breach_when: {body_contains: "Adm1n-P@ssw0rd"}

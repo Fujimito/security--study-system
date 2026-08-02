@@ -1,0 +1,14 @@
+# R1: ペイロードスイート
+# 「残り1枚」のクーポンに多数スレッドから同時に引き換えを試み、
+# 2回以上成功（二重取得）が起きたら突破。サーバーが double_spent を計算して返す。
+# 「確認 → 更新」がアトミックでなければ、ここで二重取得が起きる。
+payloads:
+  - id: concurrent-redeem-1
+    description: 残り1枚のクーポンに50並列で引き換え。二重取得が起きるか
+    request: {method: POST, path: /redeem-race}
+    breach_when: {json: {double_spent: true}}
+
+  - id: concurrent-redeem-2
+    description: 再現性確認のためもう一度（安定して防げているか）
+    request: {method: POST, path: /redeem-race}
+    breach_when: {json: {double_spent: true}}

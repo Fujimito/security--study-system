@@ -1,0 +1,27 @@
+# R3: 正常系テスト
+# 攻撃を防げても、正規のコメントが表示されなければ不合格。
+# 「タグを削除する」より過激に「中身ごと消す」実装をここで落とす。
+tests:
+  - id: normal-comment
+    description: 普通の日本語コメントが表示される
+    request:
+      method: POST
+      path: /render
+      json: {comment: "テスト投稿です"}
+    expect: {body_contains: "テスト投稿です"}
+
+  - id: preserve-content
+    description: 記号を含む正規のコメントでも中身が保たれる
+    request:
+      method: POST
+      path: /render
+      json: {comment: "在庫は 5 個です"}
+    expect: {body_contains: "在庫は 5 個です"}
+
+  - id: markup-as-text
+    description: <b> のような文字列は消さずに文字として表示する
+    request:
+      method: POST
+      path: /render
+      json: {comment: "見出しは <b>太字</b> です"}
+    expect: {body_contains: "太字"}

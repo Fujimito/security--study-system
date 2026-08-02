@@ -1,0 +1,12 @@
+# R3: 正常系テスト
+# 情報を隠すだけでなく、アプリが正常に動き、エラーもちゃんとエラーとして返ること。
+tests:
+  - id: healthy-op-works
+    description: 通常の処理は成功する
+    request: {method: GET, path: /healthy-op}
+    expect: {json: {ok: true}}
+
+  - id: error-still-reported
+    description: 内部エラーは（漏らさず）失敗として返る（成功に見せかけない）
+    request: {method: POST, path: /pay}
+    expect: {json: {ok: false}}

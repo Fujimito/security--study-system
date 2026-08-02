@@ -1,0 +1,47 @@
+id: 3-2-session-management
+title: セッション管理（推測できないトークン）
+chapter: 3
+chapter_title: ログインを守る
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  ログイン後の本人確認に使うセッショントークンが、連番・時刻・ユーザー名などから
+  予測できると、攻撃者は自分でログインせずに他人へ成り代われる（セッション・ハイジャック）。
+  自前のトークン発行や、非暗号用途の乱数の流用で今も起こる。
+
+threat_model:
+  trust_boundary: ブラウザ ↔ API サーバー（ログイン後のセッション識別）
+  attacker_goal: 既にログイン中の他人（admin）のセッショントークンを推測し、成り代わる
+  attacker_controls: 自分のトークンは観測可能。そこから他人のトークンを推測・総当たりする
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+attack_form:
+  description: |
+    admin と alice は既にログイン中です。あなたは相手のパスワードを知りません。
+    セッションIDを推測して /me にアクセスし、他人に成り代われてしまうか試しましょう。
+    初期コードはセッションIDを連番で配っています。
+  fields:
+    - name: token
+      label: 推測するセッションID
+      placeholder: "session-1"
+  request:
+    method: GET
+    path: /me
+    headers: {Authorization: "Bearer {token}"}
+  samples:
+    - {description: "先頭 = 最初にログインした admin のはず", fields: {token: "session-1"}}
+    - {description: "2番目 = alice のはず", fields: {token: "session-2"}}
+    - {description: "未発行のID（拒否される）", fields: {token: "session-999"}}
+
+notes: |
+  server.py は起動時に admin・alice を「ログイン中」にする（それぞれ最初のトークンを持つ）。
+  連番方式だと admin=session-1, alice=session-2 になり、誰でも推測できる。
+  学習者は new_session_token() を「推測不能」に実装する（secrets 推奨）。

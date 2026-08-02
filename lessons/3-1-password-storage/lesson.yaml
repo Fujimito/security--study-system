@@ -1,0 +1,41 @@
+id: 3-1-password-storage
+title: パスワードの保管（ハッシュ化）
+chapter: 3
+chapter_title: ログインを守る
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  パスワードを平文や弱いハッシュ（MD5/SHA-1/salt 無しの SHA-256）で保存する事故は
+  今も後を絶たない。DB が一度漏れれば全ユーザーのパスワードが危険にさらされ、
+  使い回しにより他サービスへの被害も連鎖する。影響範囲が極めて大きい。
+
+threat_model:
+  trust_boundary: 攻撃者が「DBの中身」を手に入れた後（バックアップ流出・SQLi・委託先事故）
+  attacker_goal: 盗んだ users テーブルの保存値から、各ユーザーの素のパスワードを復元する
+  attacker_controls: 保存された値すべて（読み放題）。加えて自前の計算資源（総当たり・レインボーテーブル）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ステップ③「攻撃してみる」の入力フォーム（UI 用）
+# ここでの攻撃は入力ではなく「DBの流出」。ボタンを押すと盗まれた中身が見える。
+attack_form:
+  description: |
+    あなたのサービスの DB が漏洩した想定です。「リクエストを送る」を押すと、
+    流出した users テーブルの中身（保存された値）が表示されます。
+    その値から、パスワードが読み取れて／復元できてしまわないか確認しましょう。
+  fields: []
+  request:
+    method: GET
+    path: /stolen-db
+
+notes: |
+  server.py は起動時に alice/"hunter2"、bob/"correcthorse" を store_password で保存する。
+  /stolen-db は保存値をそのまま流出させる（＝ DB を盗まれた状態の再現）。
+  平文や可逆な値が保存されていれば、その中に素のパスワードが現れる。
+  学習者は store_password / verify_password の2つを実装する。

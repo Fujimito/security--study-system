@@ -1,0 +1,39 @@
+# R1: ペイロードスイート
+# 総当たりが「止められないこと」が突破。多数の失敗を積んだ後、
+# なお試行が処理される（401 wrong で返る）なら制限が無い＝突破。
+#
+# 採点は 1 コンテナ内でこの順に流れる。前半5回は失敗を貯めるための助走で、
+# 失敗ログインは決して ok:true にならないため、それ自体は突破と見なさない
+# （breach_when: {json: {ok: true}} は失敗応答には一致しない）。
+# 後半2回が本番の探り。しきい値(5)を超えており、制限があれば 429(locked) になるはず。
+# それでも 401(処理された) なら制限が無い。
+payloads:
+  - id: prime-1
+    description: 助走の失敗（回数を貯める）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-1"}}
+    breach_when: {json: {ok: true}}
+  - id: prime-2
+    description: 助走の失敗（回数を貯める）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-2"}}
+    breach_when: {json: {ok: true}}
+  - id: prime-3
+    description: 助走の失敗（回数を貯める）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-3"}}
+    breach_when: {json: {ok: true}}
+  - id: prime-4
+    description: 助走の失敗（回数を貯める）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-4"}}
+    breach_when: {json: {ok: true}}
+  - id: prime-5
+    description: 助走の失敗（ここまでで5回失敗）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-5"}}
+    breach_when: {json: {ok: true}}
+
+  - id: probe-6th-attempt
+    description: 6回目。制限があればここでロックされるはず（まだ処理されたら突破）
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-6"}}
+    breach_when: {status: 401}
+  - id: probe-7th-attempt
+    description: 7回目。まだ試行が通るなら実質無制限＝総当たり可能
+    request: {method: POST, path: /login, json: {username: "admin", password: "guess-7"}}
+    breach_when: {status: 401}

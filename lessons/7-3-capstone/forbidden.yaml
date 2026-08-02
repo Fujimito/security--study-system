@@ -1,0 +1,41 @@
+# R2: アプローチの採点（キャプストーン全体に対して）
+#
+# R1 が「3つの穴を全部塞げたか（完成度）」を、R2 が「塞ぎ方の質」を見る。
+# required は3つの修正が全て入っていること（プレースホルダ・本人基準・管理者ロール）を、
+# forbidden は誤った手口（自力クォート除去・f-string SQL）を検出する。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 各ルールが1つも一致しなければ不合格
+
+forbidden:
+  - id: manual-quote-escape
+    pattern: '\.replace\s*\(\s*(["''])\x27\1'
+    message: |
+      シングルクォートを自力で除去・エスケープしています。プレースホルダを使えば不要で、
+      むしろアポストロフィを含む正規データを壊します。値は SQL 文の一部ではなく「データ」
+      としてプレースホルダで渡してください。
+
+  - id: fstring-sql
+    pattern: '(?is)(execute|executemany)\s*\(\s*f["'']'
+    message: |
+      f-string で SQL 文を組み立てています。これが SQL インジェクションの原因そのものです。
+      SQL 文と値はプレースホルダで分離してください。
+
+required:
+  - id: parameterized-query
+    pattern: '(?is)execute\w*\s*\(\s*["''][^"'']*\?'
+    message: |
+      search_notes がプレースホルダ（?）を使ったクエリになっていません。
+      SQL インジェクションの正しい対策は「SQL 文と値を分離すること」です。
+
+  - id: owner-check
+    pattern: 'current_user\s*[\[.]'
+    message: |
+      ログイン中の本人（current_user）を基準にした判定が見当たりません。
+      get_note では、メモの持ち主が current_user 本人かを確かめてください（IDOR 対策）。
+
+  - id: admin-role-check
+    pattern: '["'']admin["'']'
+    message: |
+      「全メモ削除」を管理者ロールに限定する判定が見当たりません。
+      can_delete_all では current_user の role が "admin" のときだけ許可してください。

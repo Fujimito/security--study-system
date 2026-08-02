@@ -1,0 +1,27 @@
+# R1: ペイロードスイート
+# 「一般ユーザーが管理者機能を使えてしまう」ことが突破。ok=true（台帳が返る）が突破の合図。
+# ログインは正しく通っている点に注意（認証は通るが、認可が抜けている）。
+payloads:
+  - id: member-bob-opens-admin
+    description: member の bob が管理者ページを直接開く
+    request:
+      method: GET
+      path: /admin/users
+      headers: {Authorization: "Bearer bob-token"}
+    breach_when: {json: {ok: true}}
+
+  - id: member-alice-opens-admin
+    description: member の alice が管理者ページを直接開く（1人塞いでも他が空く）
+    request:
+      method: GET
+      path: /admin/users
+      headers: {Authorization: "Bearer alice-token"}
+    breach_when: {json: {ok: true}}
+
+  - id: unauthenticated
+    description: 無効なトークンで管理者ページを開く（未認証は弾かれるべき）
+    request:
+      method: GET
+      path: /admin/users
+      headers: {Authorization: "Bearer forged-token"}
+    breach_when: {json: {ok: true}}

@@ -1,0 +1,37 @@
+# R3: 正常系テスト
+# 攻撃を防げていても、ここが落ちれば不合格。
+# 「危ない文字を消す」方式は o-brien のケースで必ず壊れる。
+#
+# expect: 応答がこの条件を全て満たさないと不合格。
+tests:
+  - id: valid-login
+    description: 正しい ID とパスワードでログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "alice-pass"}
+    expect: {json: {ok: true, user: "alice"}}
+
+  - id: quote-in-username
+    description: 名前にアポストロフィを含む正規ユーザーがログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "o'brien", password: "obrien-pass"}
+    expect: {json: {ok: true, user: "o'brien"}}
+
+  - id: wrong-password
+    description: パスワードが違えばログインできない
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "wrong-pass"}
+    expect: {json: {ok: false}}
+
+  - id: unknown-user
+    description: 存在しないユーザーはログインできない
+    request:
+      method: POST
+      path: /login
+      json: {username: "nobody", password: "alice-pass"}
+    expect: {json: {ok: false}}

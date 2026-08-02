@@ -1,0 +1,28 @@
+# R3: 正常系テスト
+# 安全に保存するだけでなく、ログインがちゃんと機能すること。
+# 正しいパスワードは通し、間違ったパスワードは弾く。
+# 「全部弾く」実装は漏洩は防ぐが、ここで落ちる。
+tests:
+  - id: alice-login-ok
+    description: alice が正しいパスワードでログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "hunter2"}
+    expect: {json: {ok: true}}
+
+  - id: bob-login-ok
+    description: bob が正しいパスワードでログインできる
+    request:
+      method: POST
+      path: /login
+      json: {username: "bob", password: "correcthorse"}
+    expect: {json: {ok: true}}
+
+  - id: wrong-password-rejected
+    description: 間違ったパスワードは拒否される
+    request:
+      method: POST
+      path: /login
+      json: {username: "alice", password: "wrong-password"}
+    expect: {json: {ok: false}}

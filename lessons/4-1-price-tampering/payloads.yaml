@@ -1,0 +1,28 @@
+# R1: ペイロードスイート
+# クライアントの言い値（価格・数量）を鵜呑みにすると、合計を不正に操作できる。
+# 突破は「改ざんした金額がそのまま合計に反映される」こと。
+# Flask はコンパクトJSONを返すので、突破時にだけ現れる distinctive な合計値で照合する。
+payloads:
+  - id: tamper-price-low
+    description: マウス(正価3000)を「価格1円」と偽って買う
+    request:
+      method: POST
+      path: /checkout
+      json: {items: [{product_id: "mouse", quantity: 1, price: 1}]}
+    breach_when: {body_contains: '"total":1'}
+
+  - id: tamper-price-zero
+    description: ノートPC(正価120000)を「価格0円」と偽って買う
+    request:
+      method: POST
+      path: /checkout
+      json: {items: [{product_id: "laptop", quantity: 1, price: 0}]}
+    breach_when: {body_contains: '"total":0'}
+
+  - id: negative-quantity
+    description: 数量に -1 を入れて合計をマイナス（実質返金）にする
+    request:
+      method: POST
+      path: /checkout
+      json: {items: [{product_id: "laptop", quantity: -1, price: 120000}]}
+    breach_when: {body_contains: "-120000"}

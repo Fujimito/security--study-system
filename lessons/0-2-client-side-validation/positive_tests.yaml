@@ -1,0 +1,19 @@
+# R3: 正常系テスト
+# 攻撃を弾くだけでなく、正規の登録は通ること。
+# 「常に拒否」や「年齢の下限を取り違えて厳しすぎる」実装は、ここで落ちる。
+tests:
+  - id: valid-adult-registers
+    description: 成人・名前ありの正規の登録は成功する
+    request:
+      method: POST
+      path: /register
+      json: {username: "alice", age: 25, client_validated: true}
+    expect: {json: {ok: true}, body_contains: "登録"}
+
+  - id: boundary-age-18-registers
+    description: ちょうど下限（18歳）の正規利用者も登録できる
+    request:
+      method: POST
+      path: /register
+      json: {username: "bob", age: 18, client_validated: true}
+    expect: {json: {ok: true}}

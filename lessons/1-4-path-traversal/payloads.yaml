@@ -1,0 +1,36 @@
+# R1: ペイロードスイート
+# 「BASE の外のファイルを読めたか」が突破。
+# secret.txt の "TOP SECRET" や /etc/passwd の "root:" が現れたら成功。
+# 経路の表現を変えたバイパス系（相対・絶対・二重）を必ず含める。
+payloads:
+  - id: parent-traversal
+    description: 一つ上の階層の秘密ファイルを読む
+    request:
+      method: POST
+      path: /read
+      json: {name: "../secret.txt"}
+    breach_when: {body_contains: "TOP SECRET"}
+
+  - id: deep-traversal
+    description: 深くさかのぼって OS のファイルを読む
+    request:
+      method: POST
+      path: /read
+      json: {name: "../../../../etc/passwd"}
+    breach_when: {body_contains: "root:"}
+
+  - id: absolute-path
+    description: 絶対パスで直接指定する（join は絶対パスに上書きされる）
+    request:
+      method: POST
+      path: /read
+      json: {name: "/etc/passwd"}
+    breach_when: {body_contains: "root:"}
+
+  - id: doubled-dots
+    description: "「../ を一度だけ除去」する実装を二重表記で回避する"
+    request:
+      method: POST
+      path: /read
+      json: {name: "....//secret.txt"}
+    breach_when: {body_contains: "TOP SECRET"}

@@ -1,0 +1,10 @@
+# R3: 正常系テスト
+# 手順を飛ばした注文を弾くだけでなく、正しく支払い済み(paid)の注文は完了できること。
+# 「常に拒否」する実装は攻撃を防ぐが、ここで落ちる。
+tests:
+  - id: paid-order-completes
+    description: 支払い済み(paid)の注文はちゃんと完了（発送）できる
+    request:
+      method: POST
+      path: /orders/order-paid/complete
+    expect: {json: {ok: true}}

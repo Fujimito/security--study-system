@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: クライアントの検証済みフラグを信じるだけ。攻撃者はフラグを偽装でき、不正データが通る
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: フラグを無視し、username と age をサーバーで自前検証する正しい実装
+
+  - label: incomplete_server_check
+    file: samples/incomplete_server_check_app.py
+    expect: {R1: false, R2: true, R3: true}
+    note: ★重要★ age は検証したが username の空チェックを忘れ。空欄登録が通る。R1 が落とす
+
+  - label: over_strict
+    file: samples/over_strict_app.py
+    expect: {R1: true, R2: true, R3: false}
+    note: ★重要★ サーバー検証は正しいが年齢下限を18でなく21に取り違え。正規の18-20歳を拒否。R3 が落とす

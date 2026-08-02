@@ -1,0 +1,20 @@
+# R3: 正常系テスト
+# 推測を防ぐだけでなく、ログインが正しく機能すること。
+# 正しい資格情報ならトークンを発行し、間違いなら拒否する。
+# 「常に例外/空トークン」のような壊れた実装はここで落ちる。
+tests:
+  - id: bob-login-issues-token
+    description: bob が正しいパスワードでログインし、トークンが発行される
+    request:
+      method: POST
+      path: /login
+      json: {username: "bob", password: "correct-horse"}
+    expect: {json: {ok: true}, body_contains: "token"}
+
+  - id: wrong-password-rejected
+    description: 間違ったパスワードは拒否される
+    request:
+      method: POST
+      path: /login
+      json: {username: "bob", password: "wrong"}
+    expect: {json: {ok: false}}

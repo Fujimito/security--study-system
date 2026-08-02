@@ -1,0 +1,19 @@
+# R3: 正常系テスト
+# 改ざんを弾くだけでなく、正当な注文は正しい金額で通ること。
+# 「何でも拒否」する実装は改ざんを防ぐが、ここで落ちる。
+tests:
+  - id: honest-single
+    description: ノートPCを1台、正価で買う（合計 120000）
+    request:
+      method: POST
+      path: /checkout
+      json: {items: [{product_id: "laptop", quantity: 1, price: 120000}]}
+    expect: {json: {ok: true}, body_contains: '"total":120000'}
+
+  - id: honest-multi
+    description: ノートPC1台 + マウス2個を正価で買う（合計 126000）
+    request:
+      method: POST
+      path: /checkout
+      json: {items: [{product_id: "laptop", quantity: 1, price: 120000}, {product_id: "mouse", quantity: 2, price: 3000}]}
+    expect: {json: {ok: true}, body_contains: '"total":126000'}

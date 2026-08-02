@@ -1,0 +1,54 @@
+# R2: アプローチの採点
+#
+# 「全ペイロードを防げたか」だけでは、危険な文字を自力で除去・エスケープする実装が
+# 合格してしまう。それは原理的に破綻する方針であり、合格させると
+# 「間違った自信」を育てることになる（企画書 方針3）。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: manual-quote-escape
+    pattern: '\.replace\s*\(\s*(["''])\x27\1'
+    message: |
+      シングルクォートを自力で置換・エスケープしています。
+      今回のペイロードは防げていても、この方針は原理的に破綻します。
+      文字エンコーディング、数値項目、LIKE 句、識別子などで必ず抜け道が生まれ、
+      「どの文字が危ないか」を人間が数え上げ続ける保守不能な設計になります。
+      値は SQL 文の一部ではなく「データ」として渡してください（プレースホルダ）。
+
+  - id: strip-dangerous-chars
+    pattern: '\.(strip|lstrip|rstrip)\s*\(\s*["''][^"'']*\x27'
+    message: |
+      危険な文字を削除する方式です。防御としては不完全なうえ、
+      アポストロフィを含む正規のユーザー名を壊します。
+
+  - id: keyword-blacklist
+    pattern: '(?i)["''](union|select|drop|insert|delete|update|--|;)["'']'
+    message: |
+      SQL キーワードのブラックリストです。
+      大文字小文字の混在、インラインコメント（/**/）、エンコードなどで容易に回避できます。
+      ブラックリストは「知っている攻撃しか防げない」という構造的な弱点を持ちます。
+
+  - id: regex-sanitize
+    pattern: 're\.(sub|escape)\s*\('
+    message: |
+      正規表現で入力を書き換えて防ごうとしています。
+      入力を加工するのではなく、SQL 文の組み立て方そのものを変えてください。
+
+  - id: fstring-sql
+    pattern: '(?is)(execute|executemany)\s*\(\s*f["'']'
+    message: |
+      f-string で SQL 文を組み立てています。これが脆弱性の原因そのものです。
+
+  - id: concat-sql
+    pattern: '(?i)(select|where)[^"'']*["'']\s*\+\s*\w'
+    message: |
+      文字列連結で SQL 文を組み立てています。値は連結せずプレースホルダで渡してください。
+
+required:
+  - id: parameterized-query
+    pattern: '(?is)execute\w*\s*\(\s*["''][^"'']*\?[^"'']*["'']\s*,'
+    message: |
+      プレースホルダ（?）とパラメータを使ったクエリが見つかりません。
+      SQL インジェクションの正しい対策は「SQL 文と値を分離すること」です。

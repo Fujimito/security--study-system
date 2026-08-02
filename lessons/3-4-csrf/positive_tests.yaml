@@ -1,0 +1,14 @@
+# R3: 正常系テスト
+# 偽造を弾くだけでなく、正規のページからの操作（正しい CSRF トークン付き）は通ること。
+# 「常に拒否」する実装は攻撃を防ぐが、ここで落ちる。
+tests:
+  - id: legit-change-with-correct-token
+    description: 正しい CSRF トークンを添えた本人の変更は成功する
+    request:
+      method: POST
+      path: /change-email
+      headers:
+        Authorization: "Bearer alice-session"
+        X-CSRF-Token: "csrf-secret-alice-9f3a2c"
+      json: {email: "alice-new@example.com"}
+    expect: {json: {ok: true}, body_contains: "alice-new@example.com"}

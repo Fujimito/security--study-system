@@ -1,0 +1,12 @@
+# R3: 正常系テスト
+# ヘッダを付けても、ページは普通に表示できること（ヘッダ生成が壊れていないこと）。
+tests:
+  - id: page-renders
+    description: ページは正常に表示される
+    request: {method: GET, path: /page}
+    expect: {json: {ok: true}}
+
+  - id: headers-endpoint-ok
+    description: ヘッダ生成が例外を出さず、確認エンドポイントが応答する
+    request: {method: GET, path: /response-headers}
+    expect: {json: {ok: true}}

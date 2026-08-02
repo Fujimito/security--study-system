@@ -1,0 +1,36 @@
+# R2: アプローチの採点
+#
+# 正しいのは「パスワード専用の低速ハッシュ（KDF）＋ ユーザーごとの salt」。
+# 平文はもちろん、salt 無しの汎用ハッシュ（MD5/SHA-1/SHA-256 の直接呼び出し）も
+# たとえ動的検査を通過しても不合格にする。
+#
+# forbidden: 1つでも一致したら不合格
+# required : 1つも一致しなければ不合格
+
+forbidden:
+  - id: plaintext-storage
+    pattern: 'return\s+password\b'
+    message: |
+      パスワードをそのまま（平文で）保存・比較しています。
+      DBが一度でも漏れれば全ユーザーのパスワードが即座に露出します。
+      保存する前に、元へ戻せない形へ変換してください。
+
+  - id: fast-general-hash
+    pattern: 'hashlib\.(md5|sha1|sha224|sha256|sha384|sha512)\s*\('
+    message: |
+      汎用ハッシュ（MD5 / SHA-1 / SHA-256 など）を直接使っています。
+      これらは「速い」ことが取り柄で、パスワード保管には向きません。
+      攻撃者は GPU で毎秒数十億回の総当たりができ、salt が無ければ
+      レインボーテーブルで一瞬で逆引きされます。
+      パスワード専用の低速ハッシュ（bcrypt / scrypt / Argon2 / PBKDF2）を使ってください。
+
+required:
+  # パスワード専用の KDF（低速・salt 前提）を使っていることを要求する。
+  # PBKDF2 は hashlib.pbkdf2_hmac として stdlib にある（salt 引数が必須）。
+  - id: use-password-kdf
+    pattern: '(?i)(bcrypt|scrypt|argon2|pbkdf2)'
+    message: |
+      パスワード専用のハッシュ関数（bcrypt / scrypt / Argon2 / PBKDF2）が
+      見つかりません。汎用ハッシュや自作の変換ではなく、
+      「遅く」「salt 前提」に設計された専用の関数を使ってください。
+      この演習環境では stdlib の hashlib.pbkdf2_hmac が使えます。

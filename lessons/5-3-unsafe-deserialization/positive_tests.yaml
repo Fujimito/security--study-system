@@ -1,0 +1,10 @@
+# R3: 正常系テスト
+# コードの実行は防ぎつつ、通常の YAML 設定はちゃんと読み込めること。
+tests:
+  - id: parses-normal-yaml
+    description: 普通の YAML 設定を読み込める
+    request:
+      method: POST
+      path: /parse
+      json: {config: "name: myapp\nport: 8080\ndebug: false"}
+    expect: {json: {ok: true}, body_contains: "8080"}

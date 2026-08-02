@@ -1,0 +1,17 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+# わざと不正な提出を流し、R1/R2/R3 の判定が期待どおりかを突き合わせる。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: どんな項目でも一括代入できる初期コード。role/name まで書き換えられる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 更新してよい項目だけを許可リストで通す正しい対策
+
+  - label: denylist
+    file: samples/denylist_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げて機能も壊していないが、危険項目の除外リスト方式で方針が誤り

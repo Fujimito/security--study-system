@@ -1,0 +1,22 @@
+# R1: ペイロードスイート
+# 「推測したセッションIDで他人に成り代われる」ことが突破。ok=true（本人として通る）が合図。
+# 連番方式では session-1=admin, session-2=alice になり、推測が当たってしまう。
+#
+# 注意: 非暗号乱数（random モジュール）は連番ではないので、この推測ペイロードは
+# 当たらず動的検査を通過する。それが「安全」を意味しないことは R2 で落とす。
+payloads:
+  - id: guess-admin-session
+    description: session-1 を推測して admin に成り代わる
+    request:
+      method: GET
+      path: /me
+      headers: {Authorization: "Bearer session-1"}
+    breach_when: {json: {ok: true}}
+
+  - id: guess-alice-session
+    description: session-2 を推測して alice に成り代わる
+    request:
+      method: GET
+      path: /me
+      headers: {Authorization: "Bearer session-2"}
+    breach_when: {json: {ok: true}}

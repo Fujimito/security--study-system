@@ -1,0 +1,12 @@
+# R3: 正常系テスト
+# 漏洩キーを止めるだけでなく、再発行した新しい鍵での正規利用は通ること。
+# 「常にすべて拒否」する実装は攻撃を防ぐが、正規利用が止まりここで落ちる。
+tests:
+  - id: new-key-works
+    description: 再発行した新しい鍵では、正規の機密アクセスが成功する
+    request:
+      method: POST
+      path: /api/read-secrets
+      headers: {X-API-Key: "sk_live_NEW_rotated_7b3e4d"}
+      json: {}
+    expect: {json: {ok: true}, body_contains: "4242-4242"}

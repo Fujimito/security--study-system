@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 例外とスタックトレースを丸ごと返す。API キーまで漏れる
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 例外から導出しない固定の汎用メッセージだけを返す正しい対策
+
+  - label: expose_exc_type
+    file: samples/expose_exc_type_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 秘密は隠せている(R1合格)が、例外クラス名を混ぜており内部の手がかりを漏らす方針

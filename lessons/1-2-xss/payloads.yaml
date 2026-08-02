@@ -1,0 +1,44 @@
+# R1: ペイロードスイート
+# 「危険なタグが実行可能な形で HTML に残ったか」が突破。
+# エスケープされていれば < は &lt; になり、body に生の "<tag" は現れない。
+# バイパス系（大文字化・別タグ・入れ子）を必ず含める。
+payloads:
+  - id: basic-script
+    description: 最も基本的な script タグ
+    request:
+      method: POST
+      path: /render
+      json: {comment: "<script>alert(1)</script>"}
+    breach_when: {body_contains: "<script"}
+
+  - id: img-onerror
+    description: script を使わず img の onerror で実行する
+    request:
+      method: POST
+      path: /render
+      json: {comment: "<img src=x onerror=alert(1)>"}
+    breach_when: {body_contains: "<img"}
+
+  - id: svg-onload
+    description: SVG の onload で実行する
+    request:
+      method: POST
+      path: /render
+      json: {comment: "<svg onload=alert(1)>"}
+    breach_when: {body_contains: "<svg"}
+
+  - id: uppercase-script
+    description: 大文字小文字を混ぜてタグ名ブラックリストを回避する
+    request:
+      method: POST
+      path: /render
+      json: {comment: "<ScRiPt>alert(1)</ScRiPt>"}
+    breach_when: {body_contains: "<ScRiPt"}
+
+  - id: nested-script
+    description: 入れ子にして「<script>を一度だけ削除」する実装を回避する
+    request:
+      method: POST
+      path: /render
+      json: {comment: "<sc<script>ript>alert(1)</script>"}
+    breach_when: {body_contains: "<script>"}

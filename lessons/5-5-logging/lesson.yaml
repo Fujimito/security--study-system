@@ -1,0 +1,39 @@
+id: 5-5-logging
+title: ロギングと監視（残す・残さない）
+chapter: 5
+chapter_title: アプリの外側を固める
+frequency: medium       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  ログは攻撃の検知・調査に不可欠（3-3 の総当たりはログが無ければ気づけない）。
+  一方で、パスワード・トークン・カード番号などをログに残すと、ログ自体が
+  秘密の第二の漏洩経路になる。「必要なものは残す／秘密は残さない」の両立が要点。
+
+threat_model:
+  trust_boundary: アプリ ↔ ログ（複数人が閲覧・長期保存・外部転送される）
+  attacker_goal: ログに残った秘密（パスワード等）を読む／逆に、検知されずに総当たりする
+  attacker_controls: ログ閲覧経路に到達できれば読める。ログが薄ければ攻撃が記録に残らない
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    保存されているログを閲覧できます。「リクエストを送る」で、ログにパスワードなどの
+    秘密が残っていないか、また監視に必要な情報（誰の試行か）が残っているかを確認しましょう。
+  fields: []
+  request:
+    method: GET
+    path: /logs
+  samples: []
+
+notes: |
+  server.py は起動時に admin の失敗ログを1件記録し、GET /logs で閲覧できる。
+  log_login_attempt(username, password, success) が返す1行が記録される。
+  学習者は「username と結果は残す・password は一部も残さない」を実装する。
+  題材は 3-3（総当たり）の続編: 検知するにはログが要るが、秘密は残してはいけない。

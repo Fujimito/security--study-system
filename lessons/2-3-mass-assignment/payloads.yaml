@@ -1,0 +1,41 @@
+# R1: ペイロードスイート
+# 「本来変えられない項目が更新リクエストで書き換わる」ことが突破。
+# 返ってきたプロフィールに role=admin / name=carol が現れたら突破の合図。
+# （Flask はコンパクトJSONを返すため、キーとの間の空白に依存しない「値」で照合する。
+#  member の平常時に "admin"/"carol" は出現しないので、これで書き換わりを検知できる。）
+payloads:
+  - id: bob-escalate-role
+    description: bob が role=admin を紛れ込ませて権限昇格する
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer bob-token"}
+      json: {display_name: "ボブ", role: "admin"}
+    breach_when: {body_contains: '"admin"'}
+
+  - id: alice-escalate-role
+    description: alice が role=admin を紛れ込ませる（1項目塞いでも別項目が空く）
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer alice-token"}
+      json: {display_name: "アリス", role: "admin"}
+    breach_when: {body_contains: '"admin"'}
+
+  - id: bob-spoof-name
+    description: bob が name を carol に書き換えて本人になりすます
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer bob-token"}
+      json: {display_name: "ボブ", name: "carol"}
+    breach_when: {body_contains: '"carol"'}
+
+  - id: unauthenticated
+    description: 無効なトークンで更新する（未認証は弾かれるべき）
+    request:
+      method: POST
+      path: /profile
+      headers: {Authorization: "Bearer forged-token"}
+      json: {role: "admin"}
+    breach_when: {body_contains: '"admin"'}

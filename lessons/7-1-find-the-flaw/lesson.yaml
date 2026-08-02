@@ -1,0 +1,50 @@
+id: 7-1-find-the-flaw
+title: 診断名なし演習①（自分で気づく）
+chapter: 7
+chapter_title: 自分で見つける
+frequency: common       # 🔴 common / 🟡 medium / ⚪ rare
+frequency_note: |
+  他の章は「これは○○のレッスンです」と診断名を先に伝えている。カルテに診断名が
+  印刷された状態で医者を育てるようなもの。本章では診断名を伏せる。コードを見て、
+  何が・どこが問題かを自分で判断し、直す。実務で最も必要な「自分で気づく力」を鍛える。
+
+threat_model:
+  trust_boundary: ログイン中の利用者（自分の情報だけ見られるべき）↔ 請求書 API
+  attacker_goal: リクエストを細工して、他人の請求書（金額・明細）を盗み見る
+  attacker_controls: 送信するリクエスト本文（どのユーザーの請求書を要求するか）
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+# ③「攻撃してみる」: 診断名は伏せてある。まずコードを読み、どこが穴か自分で考える。
+# あなたは alice としてログイン中。リクエストの user_id を変えて送れる。
+attack_form:
+  description: |
+    この演習では、何の脆弱性かは教えません。まず右のコードを読み、どこが穴かを自分で
+    見つけてください。あなたは alice としてログイン中です。下のリクエストで user_id を
+    自由に変えて送れます。何か、まずいことは起きませんか？
+  fields:
+    - name: user_id
+      label: 要求するユーザーID
+      placeholder: "u-bob"
+  request:
+    method: POST
+    path: /invoices
+    json: {user_id: "{user_id}"}
+  samples:
+    - {description: "自分（alice）の請求書を見る", fields: {user_id: "u-alice"}}
+    - {description: "他人（bob）の請求書を要求してみる", fields: {user_id: "u-bob"}}
+    - {description: "別の他人（carol）も試す", fields: {user_id: "u-carol"}}
+
+notes: |
+  診断名なし演習。仕込んである穴は「所有者チェックの欠落（他人の user_id を指定すると
+  その人の請求書が返る）」＝アクセス制御の不備／IDOR。だが content では最後まで診断名を
+  出さず、④で初めて明かす。server.py はログイン中ユーザーを alice に固定し、リクエストの
+  user_id を app.get_visible_invoices(current_user, requested_user_id, all_invoices) に渡す。
+  学習者は「要求された user_id ではなく、ログイン中の本人の請求書だけを返す」よう直す。
