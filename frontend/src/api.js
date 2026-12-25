@@ -18,6 +18,7 @@ async function request(path, options) {
 }
 
 export const api = {
+  health: () => request("/health"),
   listLessons: () => request("/lessons"),
   getLesson: (id) => request(`/lessons/${id}`),
   createSession: (id) => request(`/lessons/${id}/sessions`, { method: "POST" }),

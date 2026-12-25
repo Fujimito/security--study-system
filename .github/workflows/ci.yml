@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 毎週月曜 9:17（日本時間）。コードを変えていなくても、部品に新しい脆弱性が見つかることがある
+    - cron: "17 0 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  grading:
+    name: 採点と隔離の検証
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python verify_isolation.py
+      - run: python smoke_api.py --runner docker
+      - run: python verify_pipeline.py --runner docker
+
+  frontend:
+    name: 画面のビルド
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  audit:
+    name: 部品の脆弱性チェック
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit && pip-audit -r requirements.txt
+      - run: npm audit --audit-level=high
+        if: always()
+        working-directory: frontend

@@ -87,6 +87,11 @@ class Lesson:
         return int(self.meta.get("container_port", 8000))
 
     @property
+    def requires_docker(self) -> bool:
+        """イメージ内に用意したファイルが必要で、ローカル実行では成立しないレッスン。"""
+        return bool(self.meta.get("requires_docker", False))
+
+    @property
     def attack_form(self) -> dict:
         """ステップ③「攻撃してみる」の入力フォーム定義（UI 用）。"""
         return self.meta.get("attack_form", {})

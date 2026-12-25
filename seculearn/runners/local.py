@@ -1,4 +1,4 @@
-"""ローカル実行ランナー（Docker が無い環境でのフォールバック）。
+"""ローカル実行ランナー（明示的に指定したときだけ使う）。
 
 !!! 重要 !!!
 これは隔離されていない。提出コードをホスト上でそのまま実行する。
@@ -32,6 +32,12 @@ class LocalRunner(Runner):
         self.python = python_executable or sys.executable
 
     def launch(self, lesson, submitted_code: str) -> ExerciseInstance:
+        if lesson.requires_docker:
+            raise RuntimeError(
+                "このレッスンは Docker コンテナ内のファイルを使うため、"
+                "ローカル実行では採点できません。Docker を起動してください。"
+            )
+
         workdir = Path(tempfile.mkdtemp(prefix=f"seculearn-{lesson.id}-"))
         process = None
 

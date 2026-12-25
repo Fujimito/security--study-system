@@ -49,11 +49,16 @@ class DockerNotAvailable(RuntimeError):
 def docker_available() -> bool:
     if shutil.which("docker") is None:
         return False
-    result = subprocess.run(
-        ["docker", "info", "--format", "{{.ServerVersion}}"],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["docker", "info", "--format", "{{.ServerVersion}}"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+    except subprocess.TimeoutExpired:
+        # Docker Desktop の起動途中などで応答が返らない場合
+        return False
     return result.returncode == 0
 
 

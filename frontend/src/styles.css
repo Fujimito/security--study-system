@@ -327,3 +327,15 @@ code { font-family: "Cascadia Code", Consolas, monospace; }
 .result-verdict { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
 .attack-result.breached .result-verdict { color: #ff9c9c; }
 .attack-result.blocked .result-verdict { color: #9be7bf; }
+
+/* Docker が使えない・隔離なしのときの警告 */
+.runner-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  background: #7c2d12;
+  color: #fff7ed;
+  font-size: 14px;
+}

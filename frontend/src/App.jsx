@@ -30,6 +30,17 @@ export default function App() {
   const [completed, setCompleted] = useState(loadCompleted);
   const [loadError, setLoadError] = useState("");
 
+  // undefined: 未確認 / "docker" / "local": 隔離なし / null: 演習できない
+  const [runner, setRunner] = useState(undefined);
+
+  function checkRunner() {
+    api
+      .health()
+      .then((h) => setRunner(h.runner))
+      .catch(() => {});
+  }
+  useEffect(checkRunner, []);
+
   function markCompleted(id) {
     setCompleted((prev) => {
       if (prev.has(id)) return prev;
@@ -157,6 +168,17 @@ export default function App() {
           <span className="done-count">✓ 完了 {completed.size}</span> / 全 {lessons.length}（現在 {idx + 1}）
         </div>
       </header>
+
+      {(runner === null || runner === "local") && (
+        <div className="runner-warning" role="alert">
+          <span>
+            {runner === null
+              ? "Docker に接続できません。教材は読めますが、演習と採点は使えません。Docker Desktop を起動してから再確認してください。"
+              : "隔離なしのローカル実行です。演習コードがこの PC 上で直接動きます。"}
+          </span>
+          <button className="btn" onClick={checkRunner}>再確認</button>
+        </div>
+      )}
 
       <div className={isReading ? "panes panes-reading" : "panes"}>
         {/* 左: 教材 */}

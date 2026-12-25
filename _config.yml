@@ -1,0 +1,7 @@
+# GitHub Pages（README と企画書だけを公開する）
+# 教材の Markdown には {% csrf_token %} のようなテンプレート記法の実例が含まれ、
+# Jekyll が命令と誤認してビルドに失敗するため、対象から外す。
+exclude:
+  - lessons
+  - frontend
+  - seculearn

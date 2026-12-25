@@ -21,7 +21,7 @@ import yaml
 
 from seculearn.grading import grade
 from seculearn.lesson import discover_lessons, load_lesson
-from seculearn.runners import get_runner
+from seculearn.runners import DockerNotAvailable, get_runner
 
 LESSONS_DIR = Path(__file__).parent / "lessons"
 
@@ -30,6 +30,10 @@ def verify_lesson(lesson, runner) -> bool:
     exp_path = lesson.root / "samples" / "expectations.yaml"
     if not exp_path.exists():
         print(f"  （{lesson.id}: expectations.yaml が無いのでスキップ）")
+        return True
+
+    if lesson.requires_docker and runner.name == "local":
+        print(f"  （{lesson.id}: Docker 専用のためスキップ）")
         return True
 
     cases = yaml.safe_load(exp_path.read_text(encoding="utf-8")).get("cases", [])
@@ -68,7 +72,11 @@ def main(argv=None) -> int:
     parser.add_argument("--lesson", help="特定のレッスンだけ検証する（例: 2-1-idor）")
     args = parser.parse_args(argv)
 
-    runner = get_runner(args.runner)
+    try:
+        runner = get_runner(args.runner)
+    except DockerNotAvailable as exc:
+        print(exc, file=sys.stderr)
+        return 2
     if args.lesson:
         lessons = [load_lesson(LESSONS_DIR / args.lesson)]
     else:
@@ -78,7 +86,7 @@ def main(argv=None) -> int:
     if runner.name == "local":
         print("警告: 隔離なしのローカル実行です（開発機での検証専用）")
 
-    all_ok = all(verify_lesson(le, runner) for le in lessons)
+    all_ok = all([verify_lesson(le, runner) for le in lessons])  # 途中で失敗しても全件見る
 
     print("\n" + "=" * 78)
     print("技術検証: " + ("成功（全ケース期待どおり）" if all_ok else "失敗"))
