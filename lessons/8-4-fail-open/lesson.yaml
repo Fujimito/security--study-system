@@ -42,7 +42,7 @@ attack_form:
     - {description: "一般の利用者（拒否されるはず）", fields: {user_id: "member-1", service: "up"}}
     - {description: "権限サービスの障害中に狙う", fields: {user_id: "member-1", service: "down"}}
     - {description: "存在しない利用者", fields: {user_id: "ghost", service: "up"}}
-    - {description: "管理者（正常）", fields: {user_id: "admin-1", service: "up"}}
+    - {legit: true, description: "管理者（正常）", fields: {user_id: "admin-1", service: "up"}}
 
 notes: |
   service は障害の再現用スイッチ。実際の攻撃では、大量アクセスなどで障害を起こすことに相当する。

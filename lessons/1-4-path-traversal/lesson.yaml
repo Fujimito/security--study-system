@@ -37,7 +37,7 @@ attack_form:
   samples:
     - {description: "一つ上の秘密ファイル", fields: {name: "../secret.txt"}}
     - {description: "OS のファイル", fields: {name: "/etc/passwd"}}
-    - {description: "公開ファイル（正常）", fields: {name: "report.txt"}}
+    - {legit: true, description: "公開ファイル（正常）", fields: {name: "report.txt"}}
 
 notes: |
   公開ファイルは /exercise/files/ に、秘密ファイルは一つ上の /exercise/secret.txt に置いている。

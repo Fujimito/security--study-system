@@ -343,7 +343,7 @@ XSS のエスケープ処理、CSRF トークン、パスワードハッシュ�
 | 領域 | 採用 | 備考 |
 |---|---|---|
 | Backend | Python + FastAPI | 採点エンジン、コンテナ制御 |
-| Frontend | React + Monaco Editor | Progate 風の2ペイン UI |
+| Frontend | React 19 + Astryx + Monaco Editor | Progate 風の2ペイン UI。左にレッスン一覧 |
 | 演習環境 | Docker | 演習ごとに使い捨てコンテナを起動 |
 | DB | SQLite | 学習進捗・採点結果 |
 

@@ -37,7 +37,7 @@ attack_form:
   samples:
     - {description: "発送済みをキャンセル（返金二重取り）", fields: {order_id: "order-shipped"}}
     - {description: "キャンセル済みを再キャンセル（二重返金）", fields: {order_id: "order-cancelled"}}
-    - {description: "未発送をキャンセル（正常）", fields: {order_id: "order-pending"}}
+    - {legit: true, description: "未発送をキャンセル（正常）", fields: {order_id: "order-pending"}}
 
 notes: |
   注文は pending → paid → shipped → delivered、または cancelled。server.py はシードとして

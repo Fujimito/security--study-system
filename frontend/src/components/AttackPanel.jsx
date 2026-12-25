@@ -1,25 +1,42 @@
 // ステップ③「攻撃してみる」。起動中の演習コンテナへリクエストを送る。
 // フォームの項目はレッスンの attack_form 定義から動的に生成する（レッスン非依存）。
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Selector } from "@astryxdesign/core/Selector";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { api } from "../api.js";
 
-export default function AttackPanel({ lessonId, attackForm }) {
-  const fields = useMemo(() => attackForm?.fields ?? [], [attackForm]);
+// 今の入力がどの入力例と同じか。正規の操作を「突破」と表示しないために使う。
+function matchSample(attackForm, values) {
+  const names = (attackForm?.fields ?? []).map((f) => f.name);
+  return (attackForm?.samples ?? []).find((s) =>
+    names.every((n) => (s.fields?.[n] ?? "") === (values[n] ?? ""))
+  );
+}
+
+function classify(attackForm, values) {
+  // 入力欄が無いレッスンは、ok の値が攻撃の成否を表さない（エラー文の漏れなど）
+  if (!attackForm?.fields?.length) return "observe";
+  const sample = matchSample(attackForm, values);
+  if (!sample) return "custom";
+  return sample.legit ? "legit" : "attack";
+}
+
+export default function AttackPanel({ lessonId, attackForm, isUnavailable }) {
+  const fields = attackForm?.fields ?? [];
+  const samples = attackForm?.samples ?? [];
 
   const [sessionId, setSessionId] = useState(null);
-  const [status, setStatus] = useState("idle"); // idle | starting | ready | error
+  const [isStarting, setIsStarting] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
   const [values, setValues] = useState({});
   const [result, setResult] = useState(null);
-
-  // レッスンが変わったら入力を初期化
-  useEffect(() => {
-    const init = {};
-    fields.forEach((f) => (init[f.name] = ""));
-    setValues(init);
-    setResult(null);
-  }, [fields]);
 
   // アンマウント時にコンテナを破棄する
   useEffect(() => {
@@ -29,144 +46,194 @@ export default function AttackPanel({ lessonId, attackForm }) {
   }, [sessionId]);
 
   async function startSession() {
-    setStatus("starting");
+    setIsStarting(true);
     setError("");
     try {
       const s = await api.createSession(lessonId);
       setSessionId(s.session_id);
-      setStatus("ready");
     } catch (e) {
       setError(e.message);
-      setStatus("error");
+    } finally {
+      setIsStarting(false);
     }
   }
 
-  async function sendAttack() {
+  async function sendRequest() {
+    setIsSending(true);
     setResult(null);
     setError("");
+    const intent = classify(attackForm, values);
+    // 未入力の欄も空文字として送る
+    const payload = Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? ""]));
     try {
-      setResult(await api.attack(sessionId, { fields: values }));
+      setResult({ ...(await api.attack(sessionId, { fields: payload })), intent });
     } catch (e) {
+      // 時間切れなどで環境が消えている。もう一度起動してもらう
       setError(e.message);
-      setStatus("idle");
       setSessionId(null);
+    } finally {
+      setIsSending(false);
     }
   }
 
-  const setField = (name, v) => setValues((prev) => ({ ...prev, [name]: v }));
-  const useSample = (s) => setValues({ ...values, ...s.fields });
+  const setField = (name, v) => setValues((prev) => ({ ...prev, [name]: v ?? "" }));
 
   return (
-    <div className="attack-panel">
-      <div className="panel-head">
-        <h4>③ 攻撃してみる</h4>
-        {status === "ready" && <span className="badge-live">演習環境 起動中</span>}
-      </div>
+    <div className="stack">
+      <p className="lead">
+        {attackForm?.description ||
+          "使い捨ての演習環境（隔離された Docker コンテナ）を起動して試します。"}
+      </p>
+      <p className="hint">ここで動くのは初期コードです。直したコードは「採点する」で確かめます。</p>
 
-      {status !== "ready" && (
+      {error && <Banner status="error" title="演習環境でエラーが起きました" description={error} />}
+
+      {!sessionId ? (
+        <div>
+          <Button
+            variant="primary"
+            label={isStarting ? "起動中…（初回は数秒かかります）" : "演習環境を起動する"}
+            onClick={startSession}
+            isLoading={isStarting}
+            isDisabled={isUnavailable}
+          />
+        </div>
+      ) : (
         <>
-          <p className="muted">
-            {attackForm?.description ||
-              "使い捨ての演習環境（隔離された Docker コンテナ）を起動して試します。"}
-          </p>
-          <button className="btn" onClick={startSession} disabled={status === "starting"}>
-            {status === "starting" ? "起動中…（初回は数秒）" : "演習環境を起動する"}
-          </button>
-        </>
-      )}
-
-      {status === "ready" && (
-        <>
-          <div className="attack-form">
-            {fields.map((f) => (
-              <label key={f.name}>
-                {f.label || f.name}
-                {f.type === "select" ? (
-                  <select value={values[f.name] ?? ""} onChange={(e) => setField(f.name, e.target.value)}>
-                    <option value="">選択…</option>
-                    {(f.options || []).map((o) => (
-                      <option key={o} value={o}>{o}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    value={values[f.name] ?? ""}
-                    onChange={(e) => setField(f.name, e.target.value)}
-                    placeholder={f.placeholder || ""}
-                    spellCheck={false}
-                  />
-                )}
-              </label>
-            ))}
-            <button className="btn" onClick={sendAttack}>リクエストを送る</button>
-          </div>
-
-          {attackForm?.samples?.length > 0 && (
-            <details className="samples">
-              <summary>入力例</summary>
-              <ul>
-                {attackForm.samples.map((s, i) => (
+          {samples.length > 0 && fields.length > 0 && (
+            <section>
+              <h3 className="block-title">入力例（選ぶと下の欄に入ります）</h3>
+              <ul className="samples">
+                {samples.map((s, i) => (
                   <li key={i}>
-                    <button className="link" onClick={() => useSample(s)}>使う</button>
-                    {Object.entries(s.fields).map(([k, v]) => (
-                      <span key={k}>
-                        {" "}
-                        <code>{k}={v || "(空)"}</code>
-                      </span>
-                    ))}
-                    <span className="muted"> — {s.description}</span>
+                    <button
+                      type="button"
+                      className="sample"
+                      aria-pressed={matchSample(attackForm, values) === s}
+                      onClick={() => {
+                        setValues({ ...s.fields });
+                        setResult(null);
+                      }}
+                    >
+                      <Badge
+                        variant={s.legit ? "info" : "error"}
+                        label={s.legit ? "正規の操作" : "試す"}
+                      />
+                      <span>{s.description}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
-            </details>
+            </section>
           )}
+
+          <form
+            className="attack-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!isSending) sendRequest();
+            }}
+          >
+            {fields.map((f) => {
+              const common = {
+                label: f.label || f.name,
+                value: values[f.name] ?? "",
+                onChange: (v) => setField(f.name, v),
+              };
+              if (f.type === "select") {
+                return (
+                  <Selector
+                    key={f.name}
+                    {...common}
+                    value={values[f.name] || undefined}
+                    options={(f.options || []).map(String)}
+                    placeholder="選択してください"
+                  />
+                );
+              }
+              const text = { ...common, placeholder: f.placeholder || "", hasSpellCheck: false };
+              return f.type === "textarea" ? (
+                <TextArea key={f.name} {...text} rows={4} />
+              ) : (
+                <TextInput key={f.name} {...text} autoComplete="off" />
+              );
+            })}
+            <div>
+              <Button
+                type="submit"
+                variant="primary"
+                label="リクエストを送る"
+                isLoading={isSending}
+              />
+            </div>
+          </form>
 
           {result && <AttackResult result={result} />}
         </>
       )}
-
-      {error && <div className="error-box">{error}</div>}
     </div>
   );
 }
 
+// 入力した内容と ok の値から成否が分かるときだけ、結果を言い切る。
+// HTML の応答（XSS）などは機械的に判定できないので、中身を見てもらう。
+function describe({ body, intent }) {
+  if (intent === "observe" || !body || typeof body.ok !== "boolean") {
+    return {
+      status: "info",
+      title: "応答を確認してください",
+      text: "危険なものや、見えてはいけないものが含まれていないか、下の内容を確かめましょう。",
+    };
+  }
+  const reason = body.error ? `理由: ${body.error}` : "";
+  if (intent === "legit") {
+    return body.ok
+      ? {
+          status: "success",
+          title: "正規の操作が成功しました",
+          text: "対策を入れたあとも、この操作は通るままにする必要があります。",
+        }
+      : { status: "warning", title: "正規の操作が失敗しました", text: reason };
+  }
+  if (!body.ok) {
+    return {
+      status: "info",
+      title: "このリクエストは通りませんでした",
+      text: reason || "サーバーが拒否しました。別の入力も試してみましょう。",
+    };
+  }
+  return intent === "attack"
+    ? {
+        status: "error",
+        title: "突破されました",
+        text: "本来は拒否すべきリクエストが通っています。何が返ってきたか、下の内容を確かめましょう。",
+      }
+    : {
+        status: "warning",
+        title: "リクエストが通りました",
+        text: "攻撃のつもりで送った入力なら、突破されています。返ってきた中身が、見えてよいものか確かめましょう。",
+      };
+}
+
 function AttackResult({ result }) {
-  const body = result.body;
-  // JSON 応答で ok が真偽値なら合否を色で示す（SQLi / IDOR）。
-  // HTML など JSON でない応答は、機械的に「突破」と断定せず中立表示にする（XSS）。
-  const hasVerdict = body && typeof body.ok === "boolean";
-  const state = hasVerdict ? (body.ok ? "breached" : "blocked") : "neutral";
-
+  const { status, title, text } = describe(result);
+  const { body } = result;
   return (
-    <div className={`attack-result ${state}`}>
-      <div className="result-verdict">
-        {hasVerdict
-          ? body.ok
-            ? "⚠️ 突破されました — この攻撃が通ってしまいました"
-            : "🛡️ 防げています — この攻撃は拒否されました"
-          : "ℹ️ 応答を確認してください"}
-      </div>
-
-      <div className="result-line">
-        <span className={`status-pill ${state === "breached" ? "bad" : state === "blocked" ? "good" : ""}`}>
-          {result.request.method} {result.request.path} → {result.status}
-        </span>
-      </div>
-
-      <span>
-        {hasVerdict
-          ? body.ok
-            ? "リクエストが成功し、データが返ってきました。返ってきた中身が、本来あなたに見えてよいものか確認しましょう。"
-            : body.error
-              ? `拒否 / エラー: ${body.error}`
-              : "このリクエストは拒否されました。"
-          : "サーバーの応答です。危険な入力がそのまま残っていないか、下の内容を確認しましょう。"}
-      </span>
-
-      {body !== null && body !== undefined && (
-        <pre className="result-body">{JSON.stringify(body, null, 2)}</pre>
-      )}
-      {result.text && <pre className="result-body">{result.text}</pre>}
+    <div className="stack" aria-live="polite">
+      <Banner status={status} title={title} description={text} />
+      <CodeBlock
+        title={`${result.request.method} ${result.request.path} → ${result.status}`}
+        hasLanguageLabel={false}
+        code={
+          body !== null && body !== undefined
+            ? JSON.stringify(body, null, 2)
+            : result.text || "（応答の本文はありません）"
+        }
+        language={body !== null && body !== undefined ? "json" : "plaintext"}
+        width="100%"
+        isWrapped
+        maxHeight={320}
+      />
     </div>
   );
 }

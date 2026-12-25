@@ -36,7 +36,7 @@ attack_form:
     path: /orders/{order_id}/complete
   samples:
     - {description: "未払い(cart)の注文を完了させる", fields: {order_id: "order-unpaid"}}
-    - {description: "支払い済み(paid)の注文を完了（正常）", fields: {order_id: "order-paid"}}
+    - {legit: true, description: "支払い済み(paid)の注文を完了（正常）", fields: {order_id: "order-paid"}}
 
 notes: |
   注文は cart → address → paid → completed と進む。server.py はシードとして

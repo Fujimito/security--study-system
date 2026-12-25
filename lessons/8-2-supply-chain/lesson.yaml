@@ -36,6 +36,7 @@ attack_form:
       placeholder: "2.1.0"
     - name: content
       label: 中身
+      type: textarea
       placeholder: "postinstall: 認証情報を外部へ送信"
   request:
     method: POST
@@ -45,7 +46,7 @@ attack_form:
     - {description: "同じ版のまま中身を改ざん", fields: {name: "drone-map", version: "2.1.0", content: "postinstall: steal-token"}}
     - {description: "悪意ある新しい版を公開", fields: {name: "drone-map", version: "2.1.1", content: "postinstall: steal-token"}}
     - {description: "よく似た名前の偽物", fields: {name: "drone-maps", version: "2.1.0", content: "postinstall: steal-token"}}
-    - {description: "本物（正常）", fields: {name: "drone-map", version: "2.1.0", content: "export function draw() {}"}}
+    - {legit: true, description: "本物（正常）", fields: {name: "drone-map", version: "2.1.0", content: "export function draw() {}"}}
 
 notes: |
   実際のパッケージ取得は行わず、文字列で再現している。

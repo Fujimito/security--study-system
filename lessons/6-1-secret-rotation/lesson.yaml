@@ -44,7 +44,7 @@ attack_form:
   samples:
     - {description: "漏洩した古い鍵で機密を読む", fields: {api_key: "sk_live_OLD_leaked_9c1f2a"}}
     - {description: "適当な鍵（本来通ってはいけない）", fields: {api_key: "sk_live_random_guess_0000"}}
-    - {description: "再発行された新しい鍵（正規利用）", fields: {api_key: "sk_live_NEW_rotated_7b3e4d"}}
+    - {legit: true, description: "再発行された新しい鍵（正規利用）", fields: {api_key: "sk_live_NEW_rotated_7b3e4d"}}
 
 notes: |
   server.py は X-API-Key ヘッダの値を app.is_key_active(key) に渡し、有効なら機密データを返す。

@@ -75,7 +75,7 @@ def check_approach(lesson, submitted_code: str) -> RequirementResult:
             result.checks.append(
                 CheckResult(
                     id=rule.id,
-                    description="禁止された方針",
+                    description="誤った方針が使われている",
                     passed=False,
                     detail=(
                         f"{line_no} 行目付近: `{match.group(0).strip()}`\n"
@@ -85,19 +85,19 @@ def check_approach(lesson, submitted_code: str) -> RequirementResult:
             )
         else:
             result.checks.append(
-                CheckResult(id=rule.id, description="禁止された方針", passed=True)
+                CheckResult(id=rule.id, description="この誤った方針は使っていない", passed=True)
             )
 
     for rule in lesson.required:
         if re.search(rule.pattern, source):
             result.checks.append(
-                CheckResult(id=rule.id, description="必須の実装", passed=True)
+                CheckResult(id=rule.id, description="必要な対策が入っている", passed=True)
             )
         else:
             result.checks.append(
                 CheckResult(
                     id=rule.id,
-                    description="必須の実装",
+                    description="必要な対策が見つからない",
                     passed=False,
                     detail=rule.message,
                 )

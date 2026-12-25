@@ -102,7 +102,7 @@ seculearn/
     static_check.py       R2（静的パターンチェック）
     result.py             採点結果のデータ構造
 
-frontend/                 React + Vite + Monaco Editor（2ペイン UI）
+frontend/                 React 19 + Vite + Astryx（UI 部品）+ Monaco Editor
   src/App.jsx              画面全体・進捗管理
   src/components/          ThreatModel / AttackPanel / GradeResult
 
