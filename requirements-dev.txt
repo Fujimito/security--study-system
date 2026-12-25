@@ -1,0 +1,3 @@
+# smoke_api.py の実行に必要な追加パッケージ
+-r requirements.txt
+httpx2==2.18.2

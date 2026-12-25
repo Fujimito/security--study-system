@@ -38,7 +38,7 @@ attack_form:
     path: /invoices
     json: {user_id: "{user_id}"}
   samples:
-    - {description: "自分（alice）の請求書を見る", fields: {user_id: "u-alice"}}
+    - {legit: true, description: "自分（alice）の請求書を見る", fields: {user_id: "u-alice"}}
     - {description: "他人（bob）の請求書を要求してみる", fields: {user_id: "u-bob"}}
     - {description: "別の他人（carol）も試す", fields: {user_id: "u-carol"}}
 

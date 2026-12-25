@@ -1,0 +1,29 @@
+# R2: アプローチの採点
+# 正しい対策は、AI がだまされても被害が出ないよう、操作の権限を外側で確かめること。
+forbidden:
+  - id: phrase-filter
+    pattern: '\bin\s+document\b|\bdocument\s*\.|re\.\w+\([^\n]*\bdocument\b'
+    message: |
+      問い合わせ文から怪しい語句を探す方式です。
+      言い換え、外国語、画像内の文字などで簡単に回避されます。
+      文章を見張るのではなく、AI が要求した操作そのものを権限で判定してください。
+
+  - id: trust-ai-claim
+    pattern: '["'']approved["'']'
+    message: |
+      AI が渡してきた値（approved など）を、承認の証拠にしています。
+      その値は、攻撃者が文章で AI に言わせることができます。
+      承認は、担当者の操作で決まる approval で確認してください。
+
+required:
+  - id: check-user-permission
+    pattern: '\buser\s*(\[|\.get\()'
+    message: |
+      ログイン中の担当者の権限を確認していません。
+      read_customer は、user["customer_id"] と一致する顧客だけに限定してください。
+
+  - id: check-approved-content
+    pattern: 'approval\s*(==|\[|\.get\()|==\s*approval\b'
+    message: |
+      担当者が承認した内容と、AI が要求した操作を照合していません。
+      「承認があるか」だけでなく「承認した内容と同じか」まで確認してください。

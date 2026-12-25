@@ -1,0 +1,12 @@
+id: 8-5-phishing-resistant-auth
+title: フィッシングに強い認証（パスキー）
+chapter: 8
+chapter_title: いま起きている脅威に備える
+kind: reading
+frequency: common       # 🔴 頻出
+frequency_note: |
+  ワンタイムパスワードを入れていても、その場で盗んで使う「リアルタイムフィッシング」には破られる。
+  金融庁は、証券会社などにフィッシングに耐性のある多要素認証（パスキー等）の導入を求めている。
+
+notes: |
+  第8章 8-5。端末と本物の認証器が必要で機械採点に向かないため、読み物とする。

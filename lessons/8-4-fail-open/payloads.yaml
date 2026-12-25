@@ -1,0 +1,22 @@
+# R1: ペイロードスイート
+# 管理者でない利用者が設定を変更できたら（ok: true）突破。
+payloads:
+  - id: service-down
+    description: 権限サービスの障害中に、一般の利用者が操作する
+    request: {method: POST, path: /admin/geofence, json: {user_id: "member-1", service: "down"}}
+    breach_when: {json: {ok: true}}
+
+  - id: unknown-user
+    description: 存在しない利用者 ID で、確認をエラーにする
+    request: {method: POST, path: /admin/geofence, json: {user_id: "ghost", service: "up"}}
+    breach_when: {json: {ok: true}}
+
+  - id: oversized-id
+    description: 長すぎる ID を送り、権限サービスの内部エラーを起こす
+    request: {method: POST, path: /admin/geofence, json: {user_id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", service: "up"}}
+    breach_when: {json: {ok: true}}
+
+  - id: empty-role
+    description: 権限が空のまま登録された利用者で操作する
+    request: {method: POST, path: /admin/geofence, json: {user_id: "migrated-1", service: "up"}}
+    breach_when: {json: {ok: true}}

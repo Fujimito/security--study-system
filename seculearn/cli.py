@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .grading import grade
 from .lesson import load_lesson
-from .runners import get_runner
+from .runners import DockerNotAvailable, get_runner
 
 BADGE = {"common": "🔴 頻出", "medium": "🟡 中", "rare": "⚪ 稀"}
 
@@ -74,7 +74,11 @@ def main(argv=None) -> int:
         else lesson.starter_code()
     )
 
-    runner = get_runner(args.runner)
+    try:
+        runner = get_runner(args.runner)
+    except DockerNotAvailable as exc:
+        print(exc, file=sys.stderr)
+        return 2
     if runner.name == "local":
         print(
             "警告: 隔離なしのローカル実行です。提出コードはこのマシン上で"

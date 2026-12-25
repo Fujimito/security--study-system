@@ -46,7 +46,7 @@ attack_form:
   samples:
     - {description: "ノートPCを1円に改ざん", fields: {product_id: "laptop", quantity: "1", price: "1"}}
     - {description: "数量 -1 で合計をマイナスに", fields: {product_id: "laptop", quantity: "-1", price: "120000"}}
-    - {description: "正価で1台（正常）", fields: {product_id: "laptop", quantity: "1", price: "120000"}}
+    - {legit: true, description: "正価で1台（正常）", fields: {product_id: "laptop", quantity: "1", price: "120000"}}
 
 notes: |
   サーバーの正価は laptop=120000, mouse=3000。server.py は数量・価格を整数化して

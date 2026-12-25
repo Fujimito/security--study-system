@@ -23,7 +23,7 @@ from pydantic import BaseModel
 from .grading import grade
 from .grading.result import GradeResult
 from .lesson import Lesson, discover_lessons, load_lesson
-from .runners import get_runner
+from .runners import DockerNotAvailable, get_runner
 from .sessions import SessionManager
 
 LESSONS_DIR = Path(__file__).resolve().parent.parent / "lessons"
@@ -43,7 +43,7 @@ state = State()
 async def lifespan(app: FastAPI):
     for lesson in discover_lessons(LESSONS_DIR):
         state.lessons[lesson.id] = lesson
-    state.manager = SessionManager(get_runner("auto"))
+    state.manager = SessionManager(lambda: get_runner("auto"))
     try:
         yield
     finally:
@@ -178,6 +178,8 @@ def create_session(lesson_id: str) -> dict:
     lesson = _get_code_lesson(lesson_id)
     try:
         session = state.manager.create(lesson, lesson.starter_code())
+    except DockerNotAvailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"演習環境を起動できません: {exc}")
     return {"session_id": session.id, "lesson_id": lesson_id, "expires_in": session.expires_in}
@@ -222,10 +224,23 @@ def delete_session(session_id: str) -> dict:
 @app.post("/api/lessons/{lesson_id}/grade")
 def grade_submission(lesson_id: str, req: GradeRequest) -> dict:
     lesson = _get_code_lesson(lesson_id)
-    result = grade(lesson, req.code, get_runner("auto"))
+    try:
+        runner = get_runner("auto")
+    except DockerNotAvailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    result = grade(lesson, req.code, runner)
     return _serialize_grade(result)
 
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "active_sessions": state.manager.active_count if state.manager else 0}
+    try:
+        runner = get_runner("auto").name
+    except DockerNotAvailable:
+        runner = None
+    return {
+        "ok": True,
+        "active_sessions": state.manager.active_count if state.manager else 0,
+        # "docker" / "local"（隔離なし）/ None（演習できない）
+        "runner": runner,
+    }

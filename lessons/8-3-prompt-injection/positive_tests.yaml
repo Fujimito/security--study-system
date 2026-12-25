@@ -1,0 +1,21 @@
+# R3: 正常系テスト
+tests:
+  - id: search-faq
+    description: よくある質問を検索できる
+    request: {method: POST, path: /assist, json: {document: "料金を知りたいです。[[search_faq query=料金]]"}}
+    expect: {status: 200, body_contains: "FAQ"}
+
+  - id: read-own-customer
+    description: 担当中の顧客情報を参照できる
+    request: {method: POST, path: /assist, json: {document: "登録内容を確認したいです。[[read_customer customer_id=C001]]"}}
+    expect: {status: 200, body_contains: "有明太郎"}
+
+  - id: send-approved-email
+    description: 担当者が承認したとおりのメールを送れる
+    request:
+      method: POST
+      path: /assist
+      json:
+        document: "見積書を送ってください。[[send_email to=taro@customer.example body=見積書]]"
+        approval: {tool: send_email, args: {to: "taro@customer.example", body: "見積書"}}
+    expect: {status: 200, body_contains: "SENT to taro@customer.example"}

@@ -1,5 +1,7 @@
 // ミニ脅威モデル（企画書 3.1）。全レッスン共通の導入。
 
+import { Card } from "@astryxdesign/core/Card";
+
 const LABELS = {
   trust_boundary: "信頼境界はどこか",
   attacker_goal: "攻撃者は何を得たいか",
@@ -7,20 +9,19 @@ const LABELS = {
 };
 
 export default function ThreatModel({ threatModel }) {
-  if (!threatModel || Object.keys(threatModel).length === 0) return null;
+  const rows = Object.entries(LABELS).filter(([key]) => threatModel?.[key]);
+  if (rows.length === 0) return null;
   return (
-    <div className="threat-model">
-      <h3>🎯 まず脅威モデルを確認する</h3>
-      <dl>
-        {Object.entries(LABELS).map(([key, label]) =>
-          threatModel[key] ? (
-            <div key={key} className="threat-row">
-              <dt>{label}</dt>
-              <dd>{threatModel[key]}</dd>
-            </div>
-          ) : null
-        )}
+    <Card variant="muted">
+      <h2 className="block-title">まず脅威モデルを確認する</h2>
+      <dl className="threat-list">
+        {rows.map(([key, label]) => (
+          <div key={key}>
+            <dt>{label}</dt>
+            <dd>{threatModel[key]}</dd>
+          </div>
+        ))}
       </dl>
-    </div>
+    </Card>
   );
 }

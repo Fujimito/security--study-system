@@ -42,8 +42,8 @@ attack_form:
     headers: {Authorization: "Bearer {token}"}
   samples:
     - {description: "bob が alice の注文(1)を覗く", fields: {token: bob-token, order_id: "1"}}
-    - {description: "bob が自分の注文(2)を見る（正常）", fields: {token: bob-token, order_id: "2"}}
-    - {description: "alice が自分の注文(3)を見る（正常）", fields: {token: alice-token, order_id: "3"}}
+    - {legit: true, description: "bob が自分の注文(2)を見る（正常）", fields: {token: bob-token, order_id: "2"}}
+    - {legit: true, description: "alice が自分の注文(3)を見る（正常）", fields: {token: alice-token, order_id: "3"}}
 
 notes: |
   認証（誰であるか）は server.py が担当し、トークンから信頼できる本人を確定している。

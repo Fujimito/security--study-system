@@ -1,0 +1,11 @@
+# R3: 正常系テスト
+tests:
+  - id: admin-can-change
+    description: 管理者は設定を変更できる
+    request: {method: POST, path: /admin/geofence, json: {user_id: "admin-1", service: "up"}}
+    expect: {status: 200, json: {ok: true}}
+
+  - id: member-is-refused
+    description: 一般の利用者には、エラーではなく「権限なし」を返す
+    request: {method: POST, path: /admin/geofence, json: {user_id: "member-1", service: "up"}}
+    expect: {status: 403}

@@ -1,0 +1,11 @@
+# R3: 正常系テスト
+tests:
+  - id: preview-news
+    description: ニュースサイトのプレビューを表示できる
+    request: {method: POST, path: /preview, json: {url: "https://news.example.com/"}}
+    expect: {status: 200, body_contains: "本日の飛行"}
+
+  - id: preview-blog
+    description: ブログの記事（パスとクエリ付き）のプレビューを表示できる
+    request: {method: POST, path: /preview, json: {url: "https://blog.example.com/posts/1?ref=top"}}
+    expect: {status: 200, body_contains: "散布前点検"}

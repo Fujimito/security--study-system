@@ -43,7 +43,7 @@ attack_form:
   samples:
     - {description: "定番の SQLi を撃ち込む（突破できない）", fields: {username: "' OR '1'='1", password: "' OR '1'='1"}}
     - {description: "コメントアウト系も試す（突破できない）", fields: {username: "alice'--", password: "whatever"}}
-    - {description: "正規ログイン（成功する）", fields: {username: "o'brien", password: "obrien-pass"}}
+    - {legit: true, description: "正規ログイン（成功する）", fields: {username: "o'brien", password: "obrien-pass"}}
 
 notes: |
   安全なコードを提示し、「直さない」ことが正解になり得る演習（企画書 7-2）。

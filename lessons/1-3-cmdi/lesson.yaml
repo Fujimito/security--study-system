@@ -36,7 +36,7 @@ attack_form:
   samples:
     - {description: "別コマンドをつなぐ", fields: {host: "127.0.0.1; id"}}
     - {description: "ファイルを読む", fields: {host: "127.0.0.1; cat /etc/passwd"}}
-    - {description: "普通のホスト名（正常）", fields: {host: "127.0.0.1"}}
+    - {legit: true, description: "普通のホスト名（正常）", fields: {host: "127.0.0.1"}}
 
 notes: |
   演習コンテナはネットワークが遮断されている（企画書 第8章）。

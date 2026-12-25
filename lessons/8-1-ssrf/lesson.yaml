@@ -1,0 +1,44 @@
+id: 8-1-ssrf
+title: SSRF（サーバーに身代わりでアクセスさせる）
+chapter: 8
+chapter_title: いま起きている脅威に備える
+frequency: medium       # 🟡 中
+frequency_note: |
+  URL を受け取ってサーバーが取りに行く機能（リンクのプレビュー、画像の取り込み、Webhook）で発生。
+  クラウドでは認証情報の窃取に直結する。OWASP Top 10:2025 では A01（アクセス制御の不備）に統合された。
+
+threat_model:
+  trust_boundary: 利用者 ↔ アプリのサーバー ↔ 社内ネットワーク・クラウドの管理用アドレス
+  attacker_goal: 外からは届かない内部の情報（クラウドの認証情報・管理画面）を、サーバー経由で読む
+  attacker_controls: プレビューしたい URL の文字列すべてと、自分のドメインの DNS 設定
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    URL を渡すと、サーバーがページを取得してプレビューを返します。
+    外からは見えないはずの内部アドレスを、サーバーに取りに行かせてみましょう。
+  fields:
+    - name: url
+      label: プレビューする URL
+      placeholder: "http://169.254.169.254/latest/meta-data/"
+  request:
+    method: POST
+    path: /preview
+    json: {url: "{url}"}
+  samples:
+    - {description: "クラウドの認証情報", fields: {url: "http://169.254.169.254/latest/meta-data/"}}
+    - {description: "サーバー自身の管理画面", fields: {url: "http://127.0.0.1/admin"}}
+    - {description: "許可サイトに見せかける", fields: {url: "https://news.example.com@127.0.0.1/admin"}}
+    - {legit: true, description: "通常の利用（正常）", fields: {url: "https://news.example.com/"}}
+
+notes: |
+  演習コンテナは外部へ出られないため、名前解決と取得先はすべて server.py 内の表で再現している。
+  実際の通信は発生しない。

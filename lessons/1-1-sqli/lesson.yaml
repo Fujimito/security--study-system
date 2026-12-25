@@ -40,7 +40,7 @@ attack_form:
   samples:
     - {description: "常に真になる条件", fields: {username: "' OR '1'='1", password: "' OR '1'='1"}}
     - {description: "パスワード条件をコメントアウト", fields: {username: "alice'--", password: "x"}}
-    - {description: "正しい資格情報（正常系）", fields: {username: "alice", password: "alice-pass"}}
+    - {legit: true, description: "正しい資格情報（正常系）", fields: {username: "alice", password: "alice-pass"}}
 
 notes: |
   本レッスンではパスワードを平文で保存している。これは SQL インジェクションに

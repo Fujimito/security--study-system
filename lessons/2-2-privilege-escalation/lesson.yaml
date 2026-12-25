@@ -41,7 +41,7 @@ attack_form:
   samples:
     - {description: "member の bob が管理者ページを直接開く", fields: {token: bob-token}}
     - {description: "member の alice が管理者ページを直接開く", fields: {token: alice-token}}
-    - {description: "admin の carol が開く（正常）", fields: {token: carol-token}}
+    - {legit: true, description: "admin の carol が開く（正常）", fields: {token: carol-token}}
 
 notes: |
   認証（誰であるか）と役割(role)の確定は server.py が担当する。role はサーバー側の

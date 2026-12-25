@@ -47,7 +47,7 @@ attack_form:
   samples:
     - {description: "未成年を検証済みと偽って登録", fields: {username: "attacker", age: "5", client_validated: "true"}}
     - {description: "名前を空欄のまま登録", fields: {username: "", age: "25", client_validated: "true"}}
-    - {description: "正規の登録（成人・名前あり）", fields: {username: "alice", age: "25", client_validated: "true"}}
+    - {legit: true, description: "正規の登録（成人・名前あり）", fields: {username: "alice", age: "25", client_validated: "true"}}
 
 notes: |
   server.py は POST /register の json を app.validate_registration(data) に渡し、True なら登録成功。

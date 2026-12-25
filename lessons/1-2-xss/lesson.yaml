@@ -38,7 +38,7 @@ attack_form:
   samples:
     - {description: "スクリプトタグ", fields: {comment: "<script>alert(1)</script>"}}
     - {description: "画像のエラーハンドラ", fields: {comment: "<img src=x onerror=alert(1)>"}}
-    - {description: "普通のコメント（正常）", fields: {comment: "はじめまして！"}}
+    - {legit: true, description: "普通のコメント（正常）", fields: {comment: "はじめまして！"}}
 
 notes: |
   本レッスンはコメントを HTML の「テキスト文脈」に埋め込む場合を扱う。

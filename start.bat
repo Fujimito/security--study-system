@@ -10,26 +10,36 @@ echo ============================================
 echo  Starting SecuLearn
 echo ============================================
 
-REM --- Docker check (optional; falls back to local runner if missing) ---
+REM --- Docker check (required: exercises never run without isolation) ---
 docker info >nul 2>&1
 if errorlevel 1 (
-    echo [WARN] Docker is not reachable. Start Docker Desktop for isolated exercises.
-    echo        Without Docker, exercises fall back to an unisolated local runner.
+    echo [STOP] Docker is not reachable.
+    echo        Start Docker Desktop, wait until it says "Engine running",
+    echo        then double-click start.bat again.
     echo.
+    pause
+    exit /b 1
 )
 
 REM --- Backend: create venv + install deps on first run ---
 if not exist ".venv\Scripts\python.exe" (
     echo [setup] Creating Python virtual environment...
     python -m venv .venv
-    ".venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet
 )
 
-REM --- Frontend: npm install on first run ---
-if not exist "frontend\node_modules" (
+REM --- Reinstall only when requirements.txt changed since the last install ---
+fc /b requirements.txt ".venv\installed-requirements.txt" >nul 2>&1
+if errorlevel 1 (
+    echo [setup] Installing backend dependencies...
+    ".venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet && copy /y requirements.txt ".venv\installed-requirements.txt" >nul
+)
+
+REM --- Frontend: install on first run, and again when package.json changed ---
+fc /b "frontend\package.json" "frontend\node_modules\installed-package.json" >nul 2>&1
+if errorlevel 1 (
     echo [setup] Installing frontend dependencies...
     pushd frontend
-    call npm install
+    call npm install && copy /y package.json "node_modules\installed-package.json" >nul
     popd
 )
 
@@ -55,7 +65,7 @@ if "%FRONTEND_UP%"=="1" (
 
 echo.
 echo Waiting for servers to come up...
-timeout /t 5 /nobreak >nul
+powershell -NoProfile -Command "for ($i=0; $i -lt 60; $i++) { if ((Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) -and (Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue)) { break }; Start-Sleep -Seconds 1 }"
 
 start "" http://localhost:5173
 

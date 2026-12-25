@@ -1,0 +1,48 @@
+id: 8-4-fail-open
+title: 障害時の素通し（フェイルオープン）
+chapter: 8
+chapter_title: いま起きている脅威に備える
+frequency: common       # 🔴 頻出
+frequency_note: |
+  「エラーのときは、とりあえず通す」という善意の一行が、攻撃者の入口になる。
+  OWASP Top 10:2025 で「例外的な状況の不適切な取り扱い」が A10 として新設された。
+
+threat_model:
+  trust_boundary: 利用者 ↔ アプリ ↔ 権限を管理する別のサービス
+  attacker_goal: 権限の確認をわざと失敗させ、確認されないまま管理機能を使う
+  attacker_controls: 送る利用者 ID の内容と長さ。大量アクセスなどで権限サービスを止めること
+
+editable: app.py
+
+runtime:
+  - server.py
+
+entrypoint: server.py
+health_path: /__health
+container_port: 8000
+
+attack_form:
+  description: |
+    ドローンの飛行禁止エリア設定を変更する、管理者専用の機能です。
+    権限の確認を「失敗」させると、どうなるでしょうか。
+    「権限サービスの状態」に down と入れると、障害中を再現できます。
+  fields:
+    - name: user_id
+      label: 利用者 ID
+      placeholder: "member-1"
+    - name: service
+      label: 権限サービスの状態
+      type: select
+      options: ["up", "down"]
+  request:
+    method: POST
+    path: /admin/geofence
+    json: {user_id: "{user_id}", service: "{service}"}
+  samples:
+    - {description: "一般の利用者（拒否されるはず）", fields: {user_id: "member-1", service: "up"}}
+    - {description: "権限サービスの障害中に狙う", fields: {user_id: "member-1", service: "down"}}
+    - {description: "存在しない利用者", fields: {user_id: "ghost", service: "up"}}
+    - {legit: true, description: "管理者（正常）", fields: {user_id: "admin-1", service: "up"}}
+
+notes: |
+  service は障害の再現用スイッチ。実際の攻撃では、大量アクセスなどで障害を起こすことに相当する。

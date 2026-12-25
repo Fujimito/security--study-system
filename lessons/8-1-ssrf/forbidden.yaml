@@ -1,0 +1,18 @@
+# R2: アプローチの採点
+# 正しい対策は「必要な宛先だけを許可する」こと。危険な宛先の列挙は不合格とする。
+forbidden:
+  - id: internal-address-denylist
+    pattern: '["''](169\.254|127\.|localhost|10\.|192\.168|2130706433|0x7f)'
+    message: |
+      内部アドレスを列挙して拒否する方式です。
+      今回は防げても、10進数表記の IP、IPv6、内部を指す攻撃者のドメインなど、
+      同じ場所を指す書き方はいくらでもあります。
+      危険な宛先を数えるのではなく、必要な宛先だけを許可してください。
+
+required:
+  - id: parse-hostname
+    pattern: '\.hostname\b'
+    message: |
+      URL を分解してホスト名を取り出していません（urlsplit(url).hostname など）。
+      文字列のまま前方一致や部分一致で調べると、
+      https://news.example.com@127.0.0.1/ のような URL にだまされます。

@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 配布元が示すチェックサムと比べており、配布元ごと乗っ取られると無意味
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 手元のロックファイルと名前・版・ハッシュを照合する
+
+  - label: malware_word
+    file: samples/malware_word_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げるが、怪しい語句の検索なので方針が誤り

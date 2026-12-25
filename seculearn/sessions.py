@@ -52,8 +52,10 @@ class Session:
 class SessionManager:
     """演習コンテナを id で引けるように保持し、期限切れを回収する。"""
 
-    def __init__(self, runner):
-        self.runner = runner
+    def __init__(self, runner_factory):
+        # 起動のたびにランナーを選ぶ。サーバー起動後に Docker を
+        # 起動・停止しても、その時点の状態で判定できる。
+        self._runner_factory = runner_factory
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -63,7 +65,7 @@ class SessionManager:
     # ------------------------------------------------------------- 公開 API
 
     def create(self, lesson, code: str) -> Session:
-        instance = self.runner.launch(lesson, code)
+        instance = self._runner_factory().launch(lesson, code)
         session = Session(
             id=uuid.uuid4().hex, lesson_id=lesson.id, instance=instance
         )

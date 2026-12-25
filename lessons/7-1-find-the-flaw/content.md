@@ -68,7 +68,7 @@ def get_visible_invoices(current_user, requested_user_id, all_invoices):
 
 ## ⑤ 直す
 
-リクエストの `requested_user_id` を信用せず、**ログイン中の本人（`current_user`）**の請求書だけを返します。
+リクエストの `requested_user_id` を信用せず、**ログイン中の本人**（`current_user`）の請求書だけを返します。
 
 ```python
 def get_visible_invoices(current_user, requested_user_id, all_invoices):

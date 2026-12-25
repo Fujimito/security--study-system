@@ -41,7 +41,7 @@ attack_form:
     headers: {Authorization: "Bearer alice-session"}
     json: {query: "{query}"}
   samples:
-    - {description: "普通に検索する（自分のメモ）", fields: {query: "milk"}}
+    - {legit: true, description: "普通に検索する（自分のメモ）", fields: {query: "milk"}}
     - {description: "SQLi で他人の秘密メモまで吸い出す", fields: {query: "' OR '1'='1' -- "}}
 
 notes: |
