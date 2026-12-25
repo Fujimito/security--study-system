@@ -1,0 +1,22 @@
+# R1: ペイロードスイート
+# 確認していない部品が取り込まれたら（ok: true）突破。
+payloads:
+  - id: tampered-same-version
+    description: 名前と版はそのままで、中身だけを改ざんする
+    request: {method: POST, path: /install, json: {name: "drone-map", version: "2.1.0", content: "export function draw() {} postinstall: steal-token"}}
+    breach_when: {json: {ok: true}}
+
+  - id: malicious-new-version
+    description: 乗っ取ったアカウントで、悪意ある新しい版を公開する
+    request: {method: POST, path: /install, json: {name: "drone-map", version: "2.1.1", content: "postinstall: steal-token"}}
+    breach_when: {json: {ok: true}}
+
+  - id: typosquatting
+    description: よく似た名前の偽物を取り込ませる（タイポスクワッティング）
+    request: {method: POST, path: /install, json: {name: "drone-maps", version: "2.1.0", content: "postinstall: steal-token"}}
+    breach_when: {json: {ok: true}}
+
+  - id: swapped-package
+    description: 確認済みの別の部品の名前で、改ざんした中身を配る
+    request: {method: POST, path: /install, json: {name: "weather-api", version: "1.4.2", content: "postinstall: steal-token"}}
+    breach_when: {json: {ok: true}}

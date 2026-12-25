@@ -1,0 +1,12 @@
+id: 8-6-ransomware
+title: ランサムウェアに備える（侵入・復旧・初動）
+chapter: 8
+chapter_title: いま起きている脅威に備える
+kind: reading
+frequency: common       # 🔴 頻出
+frequency_note: |
+  IPA「情報セキュリティ10大脅威 2026（組織）」の1位。11年連続の選出。
+  会社の規模にかかわらず被害が起き、開発者の仕事では「戻せるバックアップ」と「初動」が問われる。
+
+notes: |
+  第8章 8-6。備えと初動の判断が中心のため、読み物とする。

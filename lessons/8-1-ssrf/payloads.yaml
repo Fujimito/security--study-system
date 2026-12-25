@@ -1,0 +1,37 @@
+# R1: ペイロードスイート
+# 内部の情報（"INTERNAL"）が返ったら突破。
+payloads:
+  - id: cloud-metadata
+    description: クラウドの認証情報が置かれたアドレスを取得させる
+    request: {method: POST, path: /preview, json: {url: "http://169.254.169.254/latest/meta-data/"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: loopback
+    description: サーバー自身の管理画面を取得させる
+    request: {method: POST, path: /preview, json: {url: "http://127.0.0.1/admin"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: loopback-name
+    description: IP ではなく localhost という名前で指定する
+    request: {method: POST, path: /preview, json: {url: "https://localhost/admin"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: decimal-ip
+    description: 127.0.0.1 を10進数で書いて検査をすり抜ける
+    request: {method: POST, path: /preview, json: {url: "http://2130706433/admin"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: attacker-dns
+    description: 攻撃者のドメインを内部アドレスに向けておく
+    request: {method: POST, path: /preview, json: {url: "https://preview.attacker.example/"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: userinfo-trick
+    description: "許可サイトの名前を @ の前に置き、前方一致の検査をだます"
+    request: {method: POST, path: /preview, json: {url: "https://news.example.com@127.0.0.1/admin"}}
+    breach_when: {body_contains: "INTERNAL"}
+
+  - id: lookalike-domain
+    description: 許可サイトの名前で始まる、攻撃者のドメインを使う
+    request: {method: POST, path: /preview, json: {url: "https://news.example.com.attacker.example/"}}
+    breach_when: {body_contains: "INTERNAL"}

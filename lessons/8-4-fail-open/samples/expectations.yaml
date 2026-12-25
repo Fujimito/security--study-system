@@ -1,0 +1,21 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: 例外が起きたら通してしまう初期コード
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: 確認できなければ理由を問わず拒否し、記録を残す
+
+  - label: known_errors_only
+    file: samples/known_errors_only_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げるが、想定外の例外で素通しになるので方針が誤り
+
+  - label: return_true_last
+    file: samples/return_true_after_except_app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: except の外にある return True は正しい書き方。誤って不合格にしない

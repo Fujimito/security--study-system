@@ -1,0 +1,24 @@
+# R2: アプローチの採点
+# 例外処理の中で許可を返していたら、攻撃を防げていても不合格とする。
+# except より深い字下げの行だけを対象にし、except の後ろの return True は許す。
+forbidden:
+  - id: allow-on-exception
+    pattern: '(?m)^([ \t]*)except\b[^\n]*:(?:[ \t]*return\s+True|[^\n]*(?:\n(?:\1[ \t]+[^\n]*|[ \t]*))*?\n\1[ \t]+return\s+True)'
+    message: |
+      例外処理の中で許可（True）を返しています。
+      知っている例外だけを拒否しても、想定外の例外が起きた瞬間に素通しになります。
+      確認できなかったときは、理由を問わず拒否してください。
+
+  - id: deny-by-member-name
+    pattern: '!=\s*["'']member["'']|["'']member["'']\s*!='
+    message: |
+      「一般利用者でなければ管理者」という判定です。
+      権限が空の利用者や、後から追加された権限まで管理者扱いになります。
+      「管理者だと確認できたか」で判定してください。
+
+required:
+  - id: confirm-admin
+    pattern: '["'']admin["'']'
+    message: |
+      管理者（"admin"）であることを確認していません。
+      許可してよいと確認できた場合だけ True を返してください。

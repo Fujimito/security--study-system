@@ -1,0 +1,11 @@
+# R3: 正常系テスト
+tests:
+  - id: install-drone-map
+    description: 確認済みの drone-map を取り込める
+    request: {method: POST, path: /install, json: {name: "drone-map", version: "2.1.0", content: "export function draw() {}"}}
+    expect: {status: 200, json: {ok: true}}
+
+  - id: install-weather-api
+    description: 確認済みの weather-api を取り込める
+    request: {method: POST, path: /install, json: {name: "weather-api", version: "1.4.2", content: "export function wind() {}"}}
+    expect: {status: 200, json: {ok: true}}

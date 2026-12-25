@@ -1,0 +1,23 @@
+# R2: アプローチの採点
+# 正しい対策は、手元の記録（ロックファイル）と照合すること。
+forbidden:
+  - id: trust-publisher-checksum
+    pattern: 'package\s*(\[|\.get\()\s*["'']checksum'
+    message: |
+      配布元が示すチェックサムを使っています。
+      配布元を乗っ取った攻撃者は、中身と一緒にこの値も書き換えられます。
+      比べる相手は、手元のロックファイルの値にしてください。
+
+  - id: malware-word-search
+    pattern: '["''](postinstall|steal|curl|eval|wget|exec)'
+    message: |
+      中身から怪しい語句を探す方式です。
+      難読化や別の書き方をされるだけで見逃します。
+      「怪しくないか」ではなく「確認済みのものと同じか」で判定してください。
+
+required:
+  - id: compare-with-lock-hash
+    pattern: '["'']sha256["'']'
+    message: |
+      ロックファイルに記録したハッシュ（sha256）と照合していません。
+      名前と版が同じでも、中身が差し替えられていることがあります。

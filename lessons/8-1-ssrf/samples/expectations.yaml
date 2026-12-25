@@ -1,0 +1,16 @@
+# 採点エンジンの自己検証用（verify_pipeline.py が使う）。
+cases:
+  - label: starter
+    file: starter/app.py
+    expect: {R1: false, R2: false, R3: true}
+    note: http(s) ならどこへでも取りに行く初期コード
+
+  - label: solution
+    file: solution/app.py
+    expect: {R1: true, R2: true, R3: true}
+    note: URL を分解し、ホスト名を許可リストと完全一致で比べる
+
+  - label: denylist
+    file: samples/denylist_app.py
+    expect: {R1: true, R2: false, R3: true}
+    note: ★重要★ 攻撃は全部防げるが、危険な宛先の列挙なので方針が誤り
